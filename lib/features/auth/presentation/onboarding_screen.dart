@@ -8,12 +8,12 @@
 //          ai_context (опционально, до 500 символов).
 //          PUT /api/users/me/preferences → fetchMe для полного юзера.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/network/api_error.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/brand/vibe_selector.dart';
 import '../application/auth_controller.dart';
@@ -32,6 +32,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _bio = TextEditingController();
   final _aiContext = TextEditingController();
   bool _consent = false;
+  bool _consentError = false;
   bool _submitting = false;
 
   int _step = 1; // 1 | 2
@@ -61,7 +62,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Future<void> _handleStep1() async {
     if (!_formKey.currentState!.validate()) return;
     if (!_consent) {
-      showErrorToast(context, 'Нужно согласие на обработку ПДн');
+      // web: ошибка инлайн под чекбоксом (text-destructive), не тост.
+      setState(() => _consentError = true);
       return;
     }
     setState(() => _submitting = true);
@@ -187,53 +189,73 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   (v ?? '').trim().length > 300 ? 'Максимум 300 символов' : null,
             ),
             const SizedBox(height: 16),
-            // Чекбокс consent — flex items-start gap-2.
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: Checkbox(
-                    value: _consent,
-                    onChanged: _submitting
-                        ? null
-                        : (v) => setState(() => _consent = v ?? false),
-                    activeColor: AppColors.primary,
-                    checkColor: AppColors.primaryForeground,
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    visualDensity: VisualDensity.compact,
-                  ),
-                ),
-                const SizedBox(width: 8), // gap-2
-                const Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(top: 1),
-                    child: Text(
-                      'Согласен с обработкой персональных данных и Условиями использования',
-                      style: TextStyle(
-                        fontSize: 12, // text-xs
-                        height: 1.5, // leading-relaxed
-                        color: AppColors.textDim,
+            // Чекбокс consent — flex items-start gap-2. Вся строка кликабельна
+            // (label htmlFor в web): расширяет touch-target за пределы 20px.
+            InkWell(
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              onTap: _submitting
+                  ? null
+                  : () => setState(() {
+                        _consent = !_consent;
+                        if (_consent) _consentError = false;
+                      }),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    IgnorePointer(
+                      child: SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: Checkbox(
+                          value: _consent,
+                          onChanged: (_) {},
+                          activeColor: AppColors.primary,
+                          checkColor: AppColors.primaryForeground,
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                          visualDensity: VisualDensity.compact,
+                        ),
                       ),
                     ),
-                  ),
+                    const SizedBox(width: 8), // gap-2
+                    const Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.only(top: 1),
+                        child: Text(
+                          'Согласен с обработкой персональных данных и Условиями использования',
+                          style: TextStyle(
+                            fontSize: 12, // text-xs
+                            height: 1.5, // leading-relaxed
+                            color: AppColors.textDim,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
+            if (_consentError) ...[
+              const SizedBox(height: 8),
+              const Text(
+                'Нужно согласие на обработку ПДн',
+                style: TextStyle(color: AppColors.destructive, fontSize: 12),
+              ),
+            ],
             const SizedBox(height: 16),
             FilledButton(
               onPressed: _submitting ? null : _handleStep1,
-              child: _submitting
-                  ? const Text('Сохраняем...')
-                  : Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: const [
-                        Text('Дальше'),
-                        SizedBox(width: 8), // ml-2
-                        Icon(LucideIcons.arrowRight, size: 16), // size-4
-                      ],
-                    ),
+              // web всегда рисует стрелку, при submit меняет только текст.
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(_submitting ? 'Сохраняем...' : 'Дальше'),
+                  const SizedBox(width: 8), // ml-2
+                  const Icon(LucideIcons.arrowRight, size: 16), // size-4
+                ],
+              ),
             ),
           ],
         ),
@@ -263,11 +285,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         controller: _aiContext,
         enabled: !_submitting,
         maxLines: 3,
-        maxLength: 500,
+        maxLength: 500, // hard-cap по UTF-16 code units, как web maxLength
         // Счётчик рисуем сами ниже — скрываем встроенный.
         buildCounter: (_, {required currentLength, required isFocused, maxLength}) =>
             null,
-        inputFormatters: [LengthLimitingTextInputFormatter(500)],
         decoration: const InputDecoration(
           hintText: 'Вегетарианец, работаю удалённо, люблю джаз и настолки',
           alignLabelWithHint: true,
@@ -277,7 +298,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       Align(
         alignment: Alignment.centerLeft,
         child: Text(
-          '${_aiContext.text.characters.length} / 500',
+          '${_aiContext.text.length} / 500', // UTF-16 code units, как web maxLength
           style: const TextStyle(fontSize: 12, color: AppColors.textDim), // text-xs
         ),
       ),

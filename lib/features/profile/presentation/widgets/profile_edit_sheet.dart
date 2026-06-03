@@ -227,6 +227,7 @@ class _ProfileEditSheetState extends ConsumerState<_ProfileEditSheet> {
                   VibeSelector(
                     value: _vibes,
                     max: 5,
+                    size: VibeSelectorSize.sm, // редактор профиля — sm
                     onChanged: (next) => setState(() => _vibes = next),
                   ),
                   const SizedBox(height: 16),

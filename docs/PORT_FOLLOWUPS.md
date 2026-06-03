@@ -33,12 +33,12 @@
 | 19 | forgot-password | NIT | Back-ссылка формы цвет `textMute`, web `text-muted-foreground` = `textDim`/`mutedForeground` | forgot_password_screen.dart:104 | заменить на `AppColors.textDim` | [x] |
 | 20 | auth (все) | NIT | Дублирование private `_Spinner` в login/forgot/verify — вынести в core/widgets | login_screen.dart, forgot_password_screen.dart | вынести общий Spinner → core/widgets/app_spinner.dart (AppSpinner) | [x] |
 | 21 | reset-password | NIT | Валидация длины по code units, zod `max(128)` — по characters (граница для эмодзи) | reset_password_screen.dart:54-55 | ОСТАВЛЕНО code units: zod `.max(128)` тоже считает по UTF-16 `.length` — текущий код уже 1:1 с фронтом (премиса записи о «characters» неверна) | [x] |
-| 22 | onboarding | WARNING | VibeSelector — sm-вариант, web onboarding `size="md"` (px-4 py-3, dot 10, text 14, check 16). Виджет не имеет size-параметра | onboarding_screen.dart:254, vibe_selector.dart | добавить `size` в VibeSelector, передать md | [ ] |
-| 23 | onboarding | WARNING | Счётчик ai_context по графемам `.characters.length`, а лимит и web — по UTF-16 code units | onboarding_screen.dart:280 | заменить на `.text.length` | [ ] |
-| 24 | onboarding | NIT | Дубль ограничения длины: `maxLength:500` + `LengthLimitingTextInputFormatter(500)` | onboarding_screen.dart:266,270 | убрать явный formatter | [ ] |
-| 25 | onboarding | NIT | Loading-кнопка step1 теряет ArrowRight (web всегда рисует стрелку, меняет только текст) | onboarding_screen.dart:227-236 | сохранить иконку при submit | [ ] |
-| 26 | onboarding | NIT | Ошибка consent показывается тостом, web — инлайн под чекбоксом | onboarding_screen.dart:63-64 | инлайн-текст ошибки | [ ] |
-| 27 | onboarding | NIT (a11y) | Touch target чекбокса ~20px (<48), лейбл не тапается | onboarding_screen.dart:194-206 | InkWell на всю строку consent | [ ] |
+| 22 | onboarding | WARNING | VibeSelector — sm-вариант, web onboarding `size="md"` (px-4 py-3, dot 10, text 14, check 16). Виджет не имеет size-параметра | onboarding_screen.dart:254, vibe_selector.dart | добавить `size` в VibeSelector, передать md | [x] |
+| 23 | onboarding | WARNING | Счётчик ai_context по графемам `.characters.length`, а лимит и web — по UTF-16 code units | onboarding_screen.dart:280 | заменить на `.text.length` | [x] |
+| 24 | onboarding | NIT | Дубль ограничения длины: `maxLength:500` + `LengthLimitingTextInputFormatter(500)` | onboarding_screen.dart:266,270 | убрать явный formatter | [x] |
+| 25 | onboarding | NIT | Loading-кнопка step1 теряет ArrowRight (web всегда рисует стрелку, меняет только текст) | onboarding_screen.dart:227-236 | сохранить иконку при submit | [x] |
+| 26 | onboarding | NIT | Ошибка consent показывается тостом, web — инлайн под чекбоксом | onboarding_screen.dart:63-64 | инлайн-текст ошибки | [x] |
+| 27 | onboarding | NIT (a11y) | Touch target чекбокса ~20px (<48), лейбл не тапается | onboarding_screen.dart:194-206 | InkWell на всю строку consent | [x] |
 | 28 | архитектура | NIT | enum `Vibe` живёт в core/theme/app_colors.dart → data-слой (auth_repository) импортирует theme | auth_repository.dart:10 | вынести `Vibe` в core/model или data | [ ] |
 | 29 | onboarding | TODO | `track('signup_completed')` после step1: нет analytics-обёртки (PostHog только setup) — оставлен `// TODO(analytics)` | onboarding_screen.dart (step1 success) | завести thin analytics-обёртку | [ ] |
 | 30 | profile-edit | BLOCKED | Аватар: нет `image_picker`/медиа-пайплайна — зона disabled, фото выбрать нельзя | profile_edit_sheet.dart (_AvatarDropZone) | добавить image_picker + media repo (presign→R2→confirm), подключить onChange | [ ] |
