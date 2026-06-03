@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../core/analytics/analytics.dart';
 import '../../../core/network/api_error.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -73,13 +74,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             bio: _bio.text.trim(),
             consent: _consent,
           );
+      // signup_completed — как на вебе (track после submitOnboarding, до step 2).
+      Analytics.track(AnalyticsEvent.signupCompleted);
       // EDGE-CASE (router-guard): НЕ обновляем auth-состояние после step 1.
       // Бэк уже проставил is_onboarded=true, но если мы вызовем refreshMe,
       // redirect-гард (app_router.dart) увидит isOnboarded==true на /onboarding
       // и тут же уведёт на '/', не дав показать step 2. Поэтому держим
       // локальный stale-стейт и просто переключаем шаг.
-      // TODO(analytics): signup_completed — на вебе track('signup_completed')
-      // после step 1; в mobile нет analytics-обёртки (PostHog только setup).
       if (mounted) setState(() => _step = 2);
     } catch (e) {
       if (mounted) showErrorToast(context, describeApiError(e));
