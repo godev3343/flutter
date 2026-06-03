@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_error.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_toast.dart';
-import '../application/auth_controller.dart';
 import '../data/auth_repository.dart';
 import 'auth_scaffold.dart';
 
@@ -18,37 +18,43 @@ class RegisterScreen extends ConsumerStatefulWidget {
 
 class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _email = TextEditingController();
   final _firstName = TextEditingController();
+  final _email = TextEditingController();
   final _password = TextEditingController();
-  bool _loading = false;
+  bool _submitting = false;
 
   @override
   void dispose() {
-    _email.dispose();
     _firstName.dispose();
+    _email.dispose();
     _password.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    setState(() => _loading = true);
+    setState(() => _submitting = true);
     final email = _email.text.trim();
     try {
-      await ref.read(authControllerProvider.notifier).logout(); // на всякий
-      await ref.read(authRepositoryProvider).register(
-            email: email,
-            firstName: _firstName.text.trim(),
-            password: _password.text,
-          );
+      final repo = ref.read(authRepositoryProvider);
+      await repo.register(
+        email: email,
+        firstName: _firstName.text.trim(),
+        password: _password.text,
+      );
+      // Бэк сам шлёт код при регистрации; дублирующий вызов — best-effort
+      // на случай, если шаг проглотился. Rate-limit обрабатывается тихо.
+      try {
+        await repo.requestEmailVerification(email);
+      } catch (_) {
+        // глотаем — юзер сможет переотправить с verify-email
+      }
       if (!mounted) return;
-      showSuccessToast(context, 'Код подтверждения отправлен на $email');
-      context.go('/verify-email?email=${Uri.encodeComponent(email)}');
+      context.replace('/verify-email?email=${Uri.encodeComponent(email)}');
     } catch (e) {
       if (mounted) showErrorToast(context, describeApiError(e));
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) setState(() => _submitting = false);
     }
   }
 
@@ -56,7 +62,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Widget build(BuildContext context) {
     return AuthScaffold(
       title: 'Создать аккаунт',
-      subtitle: 'Зарегистрируйтесь, чтобы начать',
+      subtitle: 'Минимум формальностей',
       showBack: true,
       child: Form(
         key: _formKey,
@@ -65,7 +71,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           children: [
             TextFormField(
               controller: _firstName,
-              enabled: !_loading,
+              enabled: !_submitting,
+              autofillHints: const [AutofillHints.givenName],
               decoration: const InputDecoration(hintText: 'Имя'),
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? 'Введите имя' : null,
@@ -73,8 +80,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             const SizedBox(height: 12),
             TextFormField(
               controller: _email,
-              enabled: !_loading,
+              enabled: !_submitting,
               keyboardType: TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.email],
               decoration: const InputDecoration(hintText: 'Email'),
               validator: (v) =>
                   (v == null || !v.contains('@')) ? 'Некорректный email' : null,
@@ -82,22 +90,30 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             const SizedBox(height: 12),
             TextFormField(
               controller: _password,
-              enabled: !_loading,
+              enabled: !_submitting,
               obscureText: true,
-              decoration: const InputDecoration(hintText: 'Пароль (мин. 8)'),
+              autofillHints: const [AutofillHints.newPassword],
+              decoration: const InputDecoration(hintText: 'Пароль'),
               validator: (v) =>
                   (v == null || v.length < 8) ? 'Минимум 8 символов' : null,
               onFieldSubmitted: (_) => _submit(),
             ),
             const SizedBox(height: 20),
             FilledButton(
-              onPressed: _loading ? null : _submit,
-              child: _loading
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('Зарегистрироваться'),
+              onPressed: _submitting ? null : _submit,
+              child: Text(_submitting ? 'Создаём...' : 'Создать аккаунт'),
+            ),
+            const SizedBox(height: 24),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text('Уже есть аккаунт?',
+                    style: TextStyle(color: AppColors.textMute)),
+                TextButton(
+                  onPressed: _submitting ? null : () => context.go('/login'),
+                  child: const Text('Войти'),
+                ),
+              ],
             ),
           ],
         ),
