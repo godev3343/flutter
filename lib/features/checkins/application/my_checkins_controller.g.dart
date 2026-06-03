@@ -7,7 +7,7 @@ part of 'my_checkins_controller.dart';
 // **************************************************************************
 
 String _$myCheckinsControllerHash() =>
-    r'0cd1d6dc7e03d34a2521a5b20e49891759f1c509';
+    r'fbd68a5360962acf79fb23c0d97e2a22afb21796';
 
 /// See also [MyCheckinsController].
 @ProviderFor(MyCheckinsController)

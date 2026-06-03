@@ -67,17 +67,39 @@ _Visual _visualFor(StatusCode code) {
   }
 }
 
+enum StatusBadgeSize { sm, md }
+
 class StatusBadge extends StatelessWidget {
-  const StatusBadge({super.key, required this.status});
+  const StatusBadge({
+    super.key,
+    required this.status,
+    this.size = StatusBadgeSize.md,
+    this.iconOnly = false,
+  });
 
   final UserStatus status;
+
+  /// sm: h-6 px-2 text-xs, иконка size-3 (12).
+  /// md: h-7 px-3 text-sm, иконка size-3.5 (14).
+  final StatusBadgeSize size;
+
+  /// Только иконка, без подписи (w-6/w-7 justify-center px-0).
+  final bool iconOnly;
 
   @override
   Widget build(BuildContext context) {
     final v = _visualFor(status.code);
+    final sm = size == StatusBadgeSize.sm;
+    final height = sm ? 24.0 : 28.0; // h-6 / h-7
+    final iconSize = sm ? 12.0 : 14.0; // size-3 / size-3.5
+    final fontSize = sm ? 12.0 : 14.0; // text-xs / text-sm
+    final hPad = iconOnly ? 0.0 : (sm ? 8.0 : 12.0); // px-2 / px-3, px-0 если icon-only
+
     return Container(
-      height: 28, // h-7
-      padding: const EdgeInsets.symmetric(horizontal: 12), // px-3
+      height: height,
+      width: iconOnly ? height : null, // w-6 / w-7
+      padding: EdgeInsets.symmetric(horizontal: hPad),
+      alignment: iconOnly ? Alignment.center : null,
       decoration: BoxDecoration(
         color: v.bg,
         borderRadius: BorderRadius.circular(AppRadius.full),
@@ -94,16 +116,18 @@ class StatusBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(v.icon, size: 14, color: v.fg),
-          const SizedBox(width: 6), // gap-1.5
-          Text(
-            status.name,
-            style: TextStyle(
-              color: v.fg,
-              fontWeight: FontWeight.w600,
-              fontSize: 14,
+          Icon(v.icon, size: iconSize, color: v.fg),
+          if (!iconOnly) ...[
+            SizedBox(width: sm ? 4 : 6), // gap-1.5
+            Text(
+              status.name,
+              style: TextStyle(
+                color: v.fg,
+                fontWeight: FontWeight.w600,
+                fontSize: fontSize,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
