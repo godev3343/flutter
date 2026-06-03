@@ -257,8 +257,9 @@ class ReviewCard extends ConsumerWidget {
 }
 
 /// Кнопка лайка: Heart size-4 (rose при is_liked, иначе textDim) + счётчик.
-/// disabled если !canInteract.
-class _LikeButton extends ConsumerWidget {
+/// disabled если !canInteract. Веб hover→foreground → на мобайле pressed-scale
+/// (как звёзды формы, _StarButton).
+class _LikeButton extends ConsumerStatefulWidget {
   const _LikeButton({
     required this.review,
     required this.placeId,
@@ -270,36 +271,50 @@ class _LikeButton extends ConsumerWidget {
   final bool enabled;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final color =
-        review.isLiked ? AppColors.rose : AppColors.textDim;
+  ConsumerState<_LikeButton> createState() => _LikeButtonState();
+}
+
+class _LikeButtonState extends ConsumerState<_LikeButton> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final review = widget.review;
+    final color = review.isLiked ? AppColors.rose : AppColors.textDim;
 
     return Opacity(
-      opacity: enabled ? 1 : 0.5, // disabled:opacity-50
+      opacity: widget.enabled ? 1 : 0.5, // disabled:opacity-50
       child: GestureDetector(
-        onTap: enabled
+        onTapDown: widget.enabled ? (_) => setState(() => _pressed = true) : null,
+        onTapUp: widget.enabled ? (_) => setState(() => _pressed = false) : null,
+        onTapCancel: () => setState(() => _pressed = false),
+        onTap: widget.enabled
             ? () => ref
-                .read(reviewsActionsProvider(placeId).notifier)
+                .read(reviewsActionsProvider(widget.placeId).notifier)
                 .toggleLike(review.id, isLiked: review.isLiked)
             : null,
         behavior: HitTestBehavior.opaque,
         child: Semantics(
           button: true,
           label: review.isLiked ? 'Убрать лайк' : 'Поставить лайк',
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(LucideIcons.heart, size: 16, color: color), // size-4
-              const SizedBox(width: 6), // gap-1.5
-              Text(
-                '${review.likesCount}',
-                style: TextStyle(
-                  fontSize: 14, // text-sm
-                  color: color,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+          child: AnimatedScale(
+            scale: _pressed ? 1.1 : 1.0,
+            duration: const Duration(milliseconds: 120),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(LucideIcons.heart, size: 16, color: color), // size-4
+                const SizedBox(width: 6), // gap-1.5
+                Text(
+                  '${review.likesCount}',
+                  style: TextStyle(
+                    fontSize: 14, // text-sm
+                    color: color,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

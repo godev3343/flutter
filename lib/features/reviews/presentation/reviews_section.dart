@@ -156,7 +156,7 @@ class _ReviewsBody extends ConsumerWidget {
                       .fetchNext(),
               style: TextButton.styleFrom(
                 foregroundColor: AppColors.foreground,
-                minimumSize: const Size.fromHeight(44),
+                minimumSize: const Size.fromHeight(48), // a11y ≥48
               ),
               child: Text(state.isFetchingNext ? 'Загрузка...' : 'Показать ещё'),
             ),
@@ -193,7 +193,8 @@ class _HeaderButton extends StatelessWidget {
         EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
       minimumSize: const WidgetStatePropertyAll(Size.zero),
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      // a11y: padded даёт ≥48 touch-target, sm-визуал кнопки сохраняется.
+      tapTargetSize: MaterialTapTargetSize.padded,
       textStyle: const WidgetStatePropertyAll(
         TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
       ),
