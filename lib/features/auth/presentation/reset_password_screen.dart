@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_error.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/app_spinner.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../data/auth_repository.dart';
 import 'auth_scaffold.dart';
@@ -37,7 +38,8 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     // mount: если пришли без токена — на /forgot-password (защита, web parity).
     if (widget.token.isEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) context.go('/forgot-password');
+        // replace, чтобы system-back не вернул на форму с использованным токеном.
+        if (mounted) context.replace('/forgot-password');
       });
     }
   }
@@ -67,7 +69,8 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
           );
       if (!mounted) return;
       showSuccessToast(context, 'Пароль обновлён, войди заново');
-      context.go('/login');
+      // replace: использованный токен не должен возвращаться по system-back.
+      context.replace('/login');
     } catch (e) {
       if (mounted) showErrorToast(context, describeApiError(e));
     } finally {
@@ -113,7 +116,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
             FilledButton(
               onPressed: _submitting ? null : _submit,
               child: _submitting
-                  ? const _Spinner()
+                  ? const AppSpinner()
                   : const Text('Сохранить пароль'),
             ),
             const SizedBox(height: 24),
@@ -132,18 +135,4 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       ),
     );
   }
-}
-
-class _Spinner extends StatelessWidget {
-  const _Spinner();
-
-  @override
-  Widget build(BuildContext context) => const SizedBox(
-        width: 18,
-        height: 18,
-        child: CircularProgressIndicator(
-          strokeWidth: 2,
-          color: AppColors.primaryForeground,
-        ),
-      );
 }

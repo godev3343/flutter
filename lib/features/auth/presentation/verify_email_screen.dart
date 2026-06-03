@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/network/api_error.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_spinner.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../data/auth_repository.dart';
 import 'auth_scaffold.dart';
@@ -178,14 +179,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
           FilledButton(
             onPressed: _submitting ? null : _confirm,
             child: _submitting
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.primaryForeground,
-                    ),
-                  )
+                ? const AppSpinner()
                 : const Text('Подтвердить'),
           ),
           const SizedBox(height: 24),
@@ -195,7 +189,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
               onPressed: (_submitting || _resendIn > 0) ? null : _resend,
               child: Text(
                 _resendIn > 0
-                    ? 'Отправить снова через $_resendIn' 'с'
+                    ? 'Отправить снова через $_resendInс'
                     : 'Отправить код снова',
               ),
             ),
@@ -276,6 +270,19 @@ class _OtpInputState extends State<_OtpInput> {
               borderColor = AppColors.border; // border-input
             }
 
+            // web: активный слот получает кольцо ring-3 (ring-ring/50),
+            // при ошибке — ring-destructive/20.
+            final List<BoxShadow> glow = isActive
+                ? [
+                    BoxShadow(
+                      color: widget.hasError
+                          ? AppColors.destructive.withValues(alpha: 0.2)
+                          : AppColors.primary.withValues(alpha: 0.5),
+                      spreadRadius: 3,
+                    ),
+                  ]
+                : const [];
+
             return _Slot(
               width: _slotW,
               height: _slotH,
@@ -283,6 +290,7 @@ class _OtpInputState extends State<_OtpInput> {
               isLast: isLast,
               isActive: isActive,
               borderColor: borderColor,
+              glow: glow,
               char: char,
             );
           }),
@@ -296,7 +304,8 @@ class _OtpInputState extends State<_OtpInput> {
               focusNode: widget.focusNode,
               enabled: widget.enabled,
               keyboardType: TextInputType.number,
-              autofocus: true,
+              // web OTP не автофокусится — клавиатура поднимается по тапу на слоты.
+              autofocus: false,
               showCursor: false,
               enableInteractiveSelection: false,
               maxLength: _length,
@@ -327,6 +336,7 @@ class _Slot extends StatelessWidget {
     required this.isLast,
     required this.isActive,
     required this.borderColor,
+    required this.glow,
     required this.char,
   });
 
@@ -336,6 +346,7 @@ class _Slot extends StatelessWidget {
   final bool isLast;
   final bool isActive;
   final Color borderColor;
+  final List<BoxShadow> glow;
   final String char;
 
   @override
@@ -347,7 +358,8 @@ class _Slot extends StatelessWidget {
       height: height,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppColors.surface, // dark:bg-input/30
+        color: AppColors.inputTranslucent, // dark:bg-input/30
+        boxShadow: glow,
         border: Border(
           top: BorderSide(color: borderColor),
           bottom: BorderSide(color: borderColor),

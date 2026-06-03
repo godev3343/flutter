@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/network/api_error.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/app_spinner.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../application/auth_controller.dart';
 import 'auth_scaffold.dart';
@@ -100,7 +101,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             FilledButton(
               onPressed: busy ? null : _submit,
               child: _loading
-                  ? const _Spinner()
+                  ? const AppSpinner()
                   : const Text('Войти'),
             ),
             const SizedBox(height: 16),
@@ -109,7 +110,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             OutlinedButton.icon(
               onPressed: busy ? null : _google,
               icon: _googleLoading
-                  ? const _Spinner()
+                  ? const AppSpinner()
                   : const Icon(LucideIcons.logIn, size: 18),
               label: const Text('Войти через Google'),
             ),
@@ -148,16 +149,4 @@ class _OrDivider extends StatelessWidget {
       ],
     );
   }
-}
-
-class _Spinner extends StatelessWidget {
-  const _Spinner();
-
-  @override
-  Widget build(BuildContext context) => const SizedBox(
-        width: 18,
-        height: 18,
-        child: CircularProgressIndicator(
-            strokeWidth: 2, color: AppColors.primaryForeground),
-      );
 }

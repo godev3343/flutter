@@ -5,9 +5,14 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_error.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/app_spinner.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../data/auth_repository.dart';
 import 'auth_scaffold.dart';
+
+// registerSchema (../frontend): email .email(); first_name trim min(1) max(100);
+// password min(8) max(128). zod считает длину по UTF-16 code units (.length).
+final _emailRe = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -74,8 +79,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               enabled: !_submitting,
               autofillHints: const [AutofillHints.givenName],
               decoration: const InputDecoration(hintText: 'Имя'),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Введите имя' : null,
+              validator: (v) {
+                final t = (v ?? '').trim();
+                if (t.isEmpty) return 'Введите имя';
+                if (t.length > 100) return 'Слишком длинное имя';
+                return null;
+              },
             ),
             const SizedBox(height: 12),
             TextFormField(
@@ -84,8 +93,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
               decoration: const InputDecoration(hintText: 'Email'),
-              validator: (v) =>
-                  (v == null || !v.contains('@')) ? 'Некорректный email' : null,
+              validator: (v) => (v == null || !_emailRe.hasMatch(v.trim()))
+                  ? 'Некорректный email'
+                  : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
@@ -94,14 +104,19 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               obscureText: true,
               autofillHints: const [AutofillHints.newPassword],
               decoration: const InputDecoration(hintText: 'Пароль'),
-              validator: (v) =>
-                  (v == null || v.length < 8) ? 'Минимум 8 символов' : null,
+              validator: (v) {
+                if (v == null || v.length < 8) return 'Минимум 8 символов';
+                if (v.length > 128) return 'Слишком длинный пароль';
+                return null;
+              },
               onFieldSubmitted: (_) => _submit(),
             ),
             const SizedBox(height: 20),
             FilledButton(
               onPressed: _submitting ? null : _submit,
-              child: Text(_submitting ? 'Создаём...' : 'Создать аккаунт'),
+              child: _submitting
+                  ? const AppSpinner()
+                  : const Text('Создать аккаунт'),
             ),
             const SizedBox(height: 24),
             Row(
@@ -110,7 +125,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 const Text('Уже есть аккаунт?',
                     style: TextStyle(color: AppColors.textMute)),
                 TextButton(
-                  onPressed: _submitting ? null : () => context.go('/login'),
+                  // Симметрично login.push('/register'): если пришли push-ом —
+                  // возвращаемся pop-ом, иначе явный переход на /login.
+                  onPressed: _submitting
+                      ? null
+                      : () => context.canPop()
+                          ? context.pop()
+                          : context.go('/login'),
                   child: const Text('Войти'),
                 ),
               ],

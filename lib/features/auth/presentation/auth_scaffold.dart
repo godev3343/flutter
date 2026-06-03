@@ -13,7 +13,7 @@ class AuthScaffold extends StatelessWidget {
     this.subtitle,
     this.subtitleWidget,
     this.showBack = false,
-    this.centerHeader = false,
+    this.centerHeader = true,
   });
 
   final String title;
@@ -53,8 +53,9 @@ class AuthScaffold extends StatelessWidget {
                         title,
                         textAlign: textAlign,
                         style: const TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 24,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -0.48,
                         ),
                       ),
                       if (subtitleWidget != null) ...[

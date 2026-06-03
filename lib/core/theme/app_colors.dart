@@ -36,6 +36,8 @@ abstract final class AppColors {
 
   // Бордеры/инпуты — полупрозрачные
   static const Color border = Color(0x7345474E); // oklch(0.4 0.012 270 / .45)
+  // Заливка инпута/OTP-слота: web `bg-input/30` → цвет border @ ~13.5% (0.45×0.30).
+  static const Color inputTranslucent = Color(0x2245474E);
 
   // Glass / тени
   static const Color glassBg = Color(0xC70F1117); // oklch(0.18 0.012 270 / .78)

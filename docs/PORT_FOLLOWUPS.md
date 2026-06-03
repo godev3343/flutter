@@ -12,27 +12,27 @@
 
 | # | поверхность | тип | описание | файл:строка | как чинить | статус |
 |---|---|---|---|---|---|---|
-| 1 | auth (все экраны) | WARNING | Заголовок 26px/w700 вместо `text-2xl/semibold` (24px/600) | auth_scaffold.dart:39-42 | fontSize 24, FontWeight.w600 | [ ] |
-| 2 | auth (все экраны) | WARNING | Заголовок+подпись выровнены влево, оригинал `text-center` | auth_scaffold.dart:29-35 | центрировать title/subtitle | [ ] |
-| 3 | register | WARNING | Навигация `go('/login')` несимметрична login `push('/register')` | register_screen.dart:113, login_screen.dart:123 | унифицировать push/go в обе стороны | [ ] |
-| 4 | register | WARNING | Busy-состояние текстом «Создаём...» vs спиннер в login/verify — определить канон | register_screen.dart:104 | сверить design.md, привести к единому | [ ] |
-| 5 | register | NIT | Нет верхних границ валидации first_name max(100)/password max(128) | register_screen.dart:77-98 | добавить maxLength-проверки | [ ] |
-| 6 | register | NIT | Email-валидатор `!contains('@')` грубее zod `.email()` | register_screen.dart:88 | при желании ужесточить regex | [ ] |
-| 7 | auth (все экраны) | NIT | Лейблы свёрнуты в hintText вместо отдельных `<Label>` над инпутом | register_screen.dart, login_screen.dart | системное решение порта, сверить с design.md | [ ] |
-| 8 | auth (a11y) | NIT | Подтвердить touch target ≥48 (InputDecorationTheme/minimumSize) | core/theme/app_theme.dart | задать minimumSize кнопок/полей | [ ] |
-| 9 | verify-email | WARNING | Активный OTP-слот без glow-кольца: web `ring-3 ring-ring/50` (error `ring-destructive/20`), реализован только border-color | verify_email_screen.dart:271 | добавить boxShadow-кольцо primary@50% / destructive@20% | [ ] |
-| 10 | verify-email | WARNING | Заливка слота непрозрачная `AppColors.surface`, web — translucent `bg-input/30` (border-цвет @ ~13.5%) | verify_email_screen.dart:347 | завести токен/использовать border@низкая прозрачность | [ ] |
-| 11 | verify-email | WARNING | Success-тост показывается до `context.go('/login')` — проверить визуально, что toastification overlay переживает навигацию | verify_email_screen.dart:92-97 | при необходимости показать тост после перехода | [ ] |
+| 1 | auth (все экраны) | WARNING | Заголовок 26px/w700 вместо `text-2xl/semibold` (24px/600) | auth_scaffold.dart:39-42 | fontSize 24, FontWeight.w600 | [x] |
+| 2 | auth (все экраны) | WARNING | Заголовок+подпись выровнены влево, оригинал `text-center` | auth_scaffold.dart:29-35 | центрировать title/subtitle | [x] |
+| 3 | register | WARNING | Навигация `go('/login')` несимметрична login `push('/register')` | register_screen.dart:113, login_screen.dart:123 | унифицировать push/go в обе стороны | [x] |
+| 4 | register | WARNING | Busy-состояние текстом «Создаём...» vs спиннер в login/verify — определить канон | register_screen.dart:104 | канон=AppSpinner (как login/verify/forgot/reset); busy-текст убран | [x] |
+| 5 | register | NIT | Нет верхних границ валидации first_name max(100)/password max(128) | register_screen.dart:77-98 | добавить maxLength-проверки | [x] |
+| 6 | register | NIT | Email-валидатор `!contains('@')` грубее zod `.email()` | register_screen.dart:88 | при желании ужесточить regex | [x] |
+| 7 | auth (все экраны) | NIT | Лейблы свёрнуты в hintText вместо отдельных `<Label>` над инпутом | register_screen.dart, login_screen.dart | РЕШЕНО: оставлен hint-as-label (единая конвенция всех форм приложения; design.md отсутствует). Кандидат на ревью — см. отчёт | [x] |
+| 8 | auth (a11y) | NIT | Подтвердить touch target ≥48 (InputDecorationTheme/minimumSize) | core/theme/app_theme.dart | задать minimumSize кнопок/полей | [x] |
+| 9 | verify-email | WARNING | Активный OTP-слот без glow-кольца: web `ring-3 ring-ring/50` (error `ring-destructive/20`), реализован только border-color | verify_email_screen.dart:271 | добавить boxShadow-кольцо primary@50% / destructive@20% | [x] |
+| 10 | verify-email | WARNING | Заливка слота непрозрачная `AppColors.surface`, web — translucent `bg-input/30` (border-цвет @ ~13.5%) | verify_email_screen.dart:347 | завести токен/использовать border@низкая прозрачность | [x] |
+| 11 | verify-email | WARNING | Success-тост показывается до `context.go('/login')` — проверить визуально, что toastification overlay переживает навигацию | verify_email_screen.dart:92-97 | ПРОВЕРЕНО: toastification рендерит app-level overlay (ToastificationWrapper в корне) — тост переживает context.go(). Изменений не требуется | [x] |
 | 12 | verify-email | SPEC-MISMATCH | OTP-слоты 44×52 + radius 16 vs web `size-8`(32)/radius~8 — осознанная touch-адаптация | verify_email_screen.dart:341-363 | оставлено намеренно; зафиксировано | [x] |
-| 13 | verify-email | NIT | `autofocus: true` на скрытом TextField поднимает клавиатуру сразу (в web автофокуса OTP нет) | verify_email_screen.dart:296 | при необходимости фокус по тапу | [ ] |
-| 14 | verify-email | NIT | Склейка строковых литералов `'...через $_resendIn' 'с'` — лучше `${_resendIn}с` | verify_email_screen.dart:195 | косметика | [ ] |
+| 13 | verify-email | NIT | `autofocus: true` на скрытом TextField поднимает клавиатуру сразу (в web автофокуса OTP нет) | verify_email_screen.dart:296 | при необходимости фокус по тапу | [x] |
+| 14 | verify-email | NIT | Склейка строковых литералов `'...через $_resendIn' 'с'` — лучше `${_resendIn}с` | verify_email_screen.dart:195 | косметика | [x] |
 | 15 | verify-email | SPEC-MISMATCH | Редирект после confirm: web `/onboarding`, mobile `/login` (после confirm токенов нет, guard всё равно ведёт на /login). Спека чинена. | verify_email_screen.dart:97 | оставлено `/login`; зафиксировано | [x] |
-| 16 | reset-password | WARNING | success→`go('/login')` и mount→`go('/forgot-password')` вместо web `router.replace` — system-back возвращает на форму с использованным токеном | reset_password_screen.dart:40,69 | заменить на `context.replace(...)` | [ ] |
-| 17 | forgot-password | WARNING | Back-ссылка в режиме формы `go('/login')` вместо `pop`/`canPop` (web `<Link>` = push-семантика, на экран приходят через push) | forgot_password_screen.dart:101 | `if(canPop) pop() else go('/login')` | [ ] |
-| 18 | auth (forgot/reset) | SPEC-MISMATCH | Кнопка loading: спека/web меняют текст («Отправляем...»/«Сохраняем...»), mobile показывает `_Spinner` без текста — конвенция проекта (login/verify так же) | forgot_password_screen.dart:96, reset_password_screen.dart:116 | привести спеку или экраны к единому; решить в design.md | [ ] |
-| 19 | forgot-password | NIT | Back-ссылка формы цвет `textMute`, web `text-muted-foreground` = `textDim`/`mutedForeground` | forgot_password_screen.dart:104 | заменить на `AppColors.textDim` | [ ] |
-| 20 | auth (все) | NIT | Дублирование private `_Spinner` в login/forgot/verify — вынести в core/widgets | login_screen.dart, forgot_password_screen.dart | вынести общий Spinner | [ ] |
-| 21 | reset-password | NIT | Валидация длины по code units, zod `max(128)` — по characters (граница для эмодзи) | reset_password_screen.dart:54-55 | `v.characters.length` | [ ] |
+| 16 | reset-password | WARNING | success→`go('/login')` и mount→`go('/forgot-password')` вместо web `router.replace` — system-back возвращает на форму с использованным токеном | reset_password_screen.dart:40,69 | заменить на `context.replace(...)` | [x] |
+| 17 | forgot-password | WARNING | Back-ссылка в режиме формы `go('/login')` вместо `pop`/`canPop` (web `<Link>` = push-семантика, на экран приходят через push) | forgot_password_screen.dart:101 | `if(canPop) pop() else go('/login')` | [x] |
+| 18 | auth (forgot/reset) | SPEC-MISMATCH | Кнопка loading: спека/web меняют текст («Отправляем...»/«Сохраняем...»), mobile показывает `_Spinner` без текста — конвенция проекта (login/verify так же) | forgot_password_screen.dart:96, reset_password_screen.dart:116 | РЕШЕНО в пользу спиннера; PORT_SPEC обновлён (секции forgot/reset «Состояния») | [x] |
+| 19 | forgot-password | NIT | Back-ссылка формы цвет `textMute`, web `text-muted-foreground` = `textDim`/`mutedForeground` | forgot_password_screen.dart:104 | заменить на `AppColors.textDim` | [x] |
+| 20 | auth (все) | NIT | Дублирование private `_Spinner` в login/forgot/verify — вынести в core/widgets | login_screen.dart, forgot_password_screen.dart | вынести общий Spinner → core/widgets/app_spinner.dart (AppSpinner) | [x] |
+| 21 | reset-password | NIT | Валидация длины по code units, zod `max(128)` — по characters (граница для эмодзи) | reset_password_screen.dart:54-55 | ОСТАВЛЕНО code units: zod `.max(128)` тоже считает по UTF-16 `.length` — текущий код уже 1:1 с фронтом (премиса записи о «characters» неверна) | [x] |
 | 22 | onboarding | WARNING | VibeSelector — sm-вариант, web onboarding `size="md"` (px-4 py-3, dot 10, text 14, check 16). Виджет не имеет size-параметра | onboarding_screen.dart:254, vibe_selector.dart | добавить `size` в VibeSelector, передать md | [ ] |
 | 23 | onboarding | WARNING | Счётчик ai_context по графемам `.characters.length`, а лимит и web — по UTF-16 code units | onboarding_screen.dart:280 | заменить на `.text.length` | [ ] |
 | 24 | onboarding | NIT | Дубль ограничения длины: `maxLength:500` + `LengthLimitingTextInputFormatter(500)` | onboarding_screen.dart:266,270 | убрать явный formatter | [ ] |

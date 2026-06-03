@@ -357,7 +357,7 @@ UPPERCASE + letter-spacing 0.08em. `h1–h3` letter-spacing −0.02em.
 - gap: form `space-y-6/4/2`; success `space-y-4`.
 
 ### Состояния
-- loading: кнопка «Отправляем...».
+- loading: web меняет текст кнопки на «Отправляем...». Mobile-конвенция (общая для всех auth-submit, см. login/verify): кнопка показывает `AppSpinner` без смены текста, `disabled` пока идёт запрос. SPEC-MISMATCH закрыт в пользу спиннера.
 - error: toast.error(detail). Валидация email инлайн.
 - success: переключение на режим `sent` (НЕ редирект) — экран «Письмо отправлено».
 
@@ -399,7 +399,7 @@ UPPERCASE + letter-spacing 0.08em. `h1–h3` letter-spacing −0.02em.
 - h1 24/600; ошибки 12 destructive; кнопка primary w-full; gap space-y-6/4/2.
 
 ### Состояния
-- loading: кнопка «Сохраняем...».
+- loading: web меняет текст кнопки на «Сохраняем...». Mobile-конвенция: `AppSpinner` без смены текста (см. forgot-password / login). SPEC-MISMATCH закрыт в пользу спиннера.
 - error: toast.error(detail). Валидация инлайн (в т.ч. «Пароли не совпадают» на `password_confirm`).
 - success: `toast.success('Пароль обновлён, войди заново')` → `router.replace('/login')`.
 

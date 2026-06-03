@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_error.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/app_spinner.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../data/auth_repository.dart';
 import 'auth_scaffold.dart';
@@ -92,16 +93,21 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             FilledButton(
               onPressed: _loading ? null : _submit,
               child: _loading
-                  ? const _Spinner()
+                  ? const AppSpinner()
                   : const Text('Отправить ссылку'),
             ),
             const SizedBox(height: 20),
             Center(
               child: TextButton(
-                onPressed: _loading ? null : () => context.go('/login'),
+                // web <Link> = push-семантика: на форму приходят push-ом с /login.
+                onPressed: _loading
+                    ? null
+                    : () => context.canPop()
+                        ? context.pop()
+                        : context.go('/login'),
                 child: const Text(
                   '← Назад ко входу',
-                  style: TextStyle(color: AppColors.textMute),
+                  style: TextStyle(color: AppColors.textDim),
                 ),
               ),
             ),
@@ -110,16 +116,4 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       ),
     );
   }
-}
-
-class _Spinner extends StatelessWidget {
-  const _Spinner();
-
-  @override
-  Widget build(BuildContext context) => const SizedBox(
-        width: 18,
-        height: 18,
-        child: CircularProgressIndicator(
-            strokeWidth: 2, color: AppColors.primaryForeground),
-      );
 }
