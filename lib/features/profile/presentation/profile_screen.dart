@@ -8,6 +8,7 @@
 // Skeleton (h-48 rounded-2xl) пока юзер грузится.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -74,9 +75,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     status: user.status,
                     topVibes: user.preferredVibes.take(3).toList(),
                     animatePoints: true,
-                    pointsExtra: _PointsExtra(
-                      onTap: () => showSuccessToast(context, 'Скоро'),
-                    ),
+                    pointsExtra: const _PointsExtra(),
                     action: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -148,14 +147,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
 /// Ссылки под бейджем поинтов: История · Достижения · Рейтинг (text-xs primary).
 class _PointsExtra extends StatelessWidget {
-  const _PointsExtra({required this.onTap});
-
-  final VoidCallback onTap;
+  const _PointsExtra();
 
   @override
   Widget build(BuildContext context) {
-    Widget link(String text) => GestureDetector(
-          onTap: onTap,
+    Widget link(String text, String path) => GestureDetector(
+          onTap: () => context.push(path),
           child: Text(
             text,
             style: const TextStyle(fontSize: 12, color: AppColors.primary),
@@ -165,11 +162,11 @@ class _PointsExtra extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        link('История'),
+        link('История', '/profile/points'),
         const SizedBox(width: 12), // gap-3
-        link('Достижения'),
+        link('Достижения', '/profile/achievements'),
         const SizedBox(width: 12),
-        link('Рейтинг'),
+        link('Рейтинг', '/leaderboard'),
       ],
     );
   }

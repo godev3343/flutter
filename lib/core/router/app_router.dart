@@ -19,12 +19,15 @@ import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/reset_password_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/auth/presentation/verify_email_screen.dart';
+import '../../features/achievements/presentation/achievements_screen.dart';
 import '../../features/events/presentation/event_detail_screen.dart';
 import '../../features/events/presentation/events_screen.dart';
 import '../../features/feed/presentation/feed_screen.dart';
 import '../../features/friends/presentation/friends_screen.dart';
 import '../../features/friends/presentation/user_profile_screen.dart';
+import '../../features/leaderboard/presentation/leaderboard_screen.dart';
 import '../../features/map/presentation/map_screen.dart';
+import '../../features/points/presentation/points_history_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../widgets/app_shell.dart';
 
@@ -109,6 +112,18 @@ final goRouterProvider = Provider<GoRouter>((ref) {
                 UserProfileScreen(id: state.pathParameters['id']!),
           ),
           GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
+          GoRoute(
+            path: '/profile/achievements',
+            builder: (_, _) => const AchievementsScreen(),
+          ),
+          GoRoute(
+            path: '/profile/points',
+            builder: (_, _) => const PointsHistoryScreen(),
+          ),
+          GoRoute(
+            path: '/leaderboard',
+            builder: (_, _) => const LeaderboardScreen(),
+          ),
         ],
       ),
     ],
