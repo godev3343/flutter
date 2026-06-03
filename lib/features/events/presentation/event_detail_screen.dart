@@ -181,12 +181,23 @@ class _DetailBody extends ConsumerWidget {
                       color: AppColors.mutedForeground,
                     ),
                   ),
-                  Text(
-                    event.organizer.displayName,
-                    style: const TextStyle(
-                      fontSize: 14, // text-sm
-                      fontWeight: FontWeight.w500, // font-medium
-                    ),
+                  // Имя организатора — ссылка на /users/{id} (web: Link
+                  // hover:underline). Дефолтный id '0' («Без организатора»)
+                  // не кликабелен.
+                  Builder(
+                    builder: (context) {
+                      const nameStyle = TextStyle(
+                        fontSize: 14, // text-sm
+                        fontWeight: FontWeight.w500, // font-medium
+                      );
+                      final name = Text(event.organizer.displayName, style: nameStyle);
+                      if (event.organizer.id == '0') return name;
+                      return GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => context.push('/users/${event.organizer.id}'),
+                        child: name,
+                      );
+                    },
                   ),
                 ],
               ),
