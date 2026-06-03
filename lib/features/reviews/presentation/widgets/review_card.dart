@@ -17,6 +17,7 @@ import '../../../../core/network/api_error.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_toast.dart';
+import '../../../../core/widgets/brand/mono_label.dart';
 import '../../../../core/widgets/brand/user_avatar.dart';
 import '../../application/reviews_controllers.dart';
 import '../../data/review_models.dart';
@@ -127,15 +128,12 @@ class ReviewCard extends ConsumerWidget {
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          // text-mono-label text-muted-foreground.
-                          Text(
-                            _formatReviewDate(review.createdAt).toUpperCase(),
-                            style: const TextStyle(
-                              fontFamily: 'monospace',
-                              fontSize: 12,
-                              letterSpacing: 0.96, // .08em @ 12px
-                              color: AppColors.textDim,
-                            ),
+                          // text-mono-label text-muted-foreground: наследует
+                          // базовый размер article (16px), цвет textDim.
+                          MonoLabel(
+                            _formatReviewDate(review.createdAt),
+                            fontSize: 16,
+                            color: AppColors.textDim,
                           ),
                         ],
                       ),

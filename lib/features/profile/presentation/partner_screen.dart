@@ -12,6 +12,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_toast.dart';
+import '../../../core/widgets/brand/mono_label.dart';
 
 /// Преимущества (PERKS) — иконка/заголовок/текст, дословно из источника.
 const _perks = <(IconData, String, String)>[
@@ -80,11 +81,11 @@ class PartnerScreen extends StatelessWidget {
 
                 const SizedBox(height: 32), // space-y-8
 
-                // header space-y-2
-                const _MonoLabel(
+                // header space-y-2. web: иконка primary, текст наследует foreground.
+                const MonoLabel(
+                  'для партнёров · b2b',
                   icon: LucideIcons.store,
-                  text: 'для партнёров · b2b',
-                  color: AppColors.primary,
+                  iconColor: AppColors.primary,
                 ),
                 const SizedBox(height: 8),
                 const Text(
@@ -119,7 +120,7 @@ class PartnerScreen extends StatelessWidget {
                 const SizedBox(height: 32), // space-y-8
 
                 // Тарифы
-                const _MonoLabel(text: 'тарифы'),
+                const MonoLabel('тарифы'),
                 const SizedBox(height: 12), // space-y-3
                 for (var i = 0; i < _plans.length; i++) ...[
                   if (i > 0) const SizedBox(height: 16), // gap-4
@@ -170,39 +171,6 @@ class _BackLink extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Моно-лейбл: UPPERCASE, letter-spacing .08em, опц. иконка size-3.5 (14).
-class _MonoLabel extends StatelessWidget {
-  const _MonoLabel({
-    required this.text,
-    this.icon,
-    this.color = AppColors.textMute,
-  });
-
-  final String text;
-  final IconData? icon;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = TextStyle(
-      fontSize: 12,
-      fontWeight: FontWeight.w500,
-      letterSpacing: 0.96, // .08em ≈ 12 * 0.08
-      color: color,
-    );
-    final label = Text(text.toUpperCase(), style: style);
-    if (icon == null) return label;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 14, color: color), // size-3.5
-        const SizedBox(width: 6), // gap-1.5
-        label,
-      ],
     );
   }
 }
@@ -298,7 +266,7 @@ class _PlanCard extends StatelessWidget {
                 ),
               ),
               if (featured)
-                const _MonoLabel(text: 'популярный', color: AppColors.primary),
+                const MonoLabel('популярный', color: AppColors.primary),
             ],
           ),
           const SizedBox(height: 4), // mt-1

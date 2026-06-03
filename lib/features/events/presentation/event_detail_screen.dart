@@ -16,6 +16,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_toast.dart';
+import '../../../core/widgets/brand/mono_label.dart';
 import '../../../core/widgets/brand/user_avatar.dart';
 import '../application/event_detail_controller.dart';
 import '../data/event_models.dart';
@@ -45,7 +46,10 @@ class EventDetailScreen extends ConsumerWidget {
                 onPressed: () => context.go('/events'),
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.foreground,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
@@ -82,7 +86,9 @@ class _DetailBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final dateLabel = formatEventDetailDate(event.startsAt);
-    final endLabel = event.endsAt != null ? formatEventTime(event.endsAt!) : null;
+    final endLabel = event.endsAt != null
+        ? formatEventTime(event.endsAt!)
+        : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -120,9 +126,7 @@ class _DetailBody extends ConsumerWidget {
           Wrap(
             spacing: 6, // gap-1.5
             runSpacing: 6,
-            children: [
-              for (final v in event.vibes) _DetailVibeBadge(vibe: v),
-            ],
+            children: [for (final v in event.vibes) _DetailVibeBadge(vibe: v)],
           ),
         ],
         const SizedBox(height: 12), // gap-3
@@ -134,7 +138,11 @@ class _DetailBody extends ConsumerWidget {
         ),
         if (event.place != null) ...[
           const SizedBox(height: 8), // gap-2
-          _MetaRow(icon: LucideIcons.mapPin, text: event.place!.name, truncate: true),
+          _MetaRow(
+            icon: LucideIcons.mapPin,
+            text: event.place!.name,
+            truncate: true,
+          ),
         ],
         const SizedBox(height: 8),
         _MetaRow(icon: LucideIcons.users, text: _attendeesLabel()),
@@ -190,11 +198,15 @@ class _DetailBody extends ConsumerWidget {
                         fontSize: 14, // text-sm
                         fontWeight: FontWeight.w500, // font-medium
                       );
-                      final name = Text(event.organizer.displayName, style: nameStyle);
+                      final name = Text(
+                        event.organizer.displayName,
+                        style: nameStyle,
+                      );
                       if (event.organizer.id == '0') return name;
                       return GestureDetector(
                         behavior: HitTestBehavior.opaque,
-                        onTap: () => context.push('/users/${event.organizer.id}'),
+                        onTap: () =>
+                            context.push('/users/${event.organizer.id}'),
                         child: name,
                       );
                     },
@@ -290,7 +302,10 @@ class _DetailVibeBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2), // px-2.5 py-0.5
+      padding: const EdgeInsets.symmetric(
+        horizontal: 10,
+        vertical: 2,
+      ), // px-2.5 py-0.5
       decoration: BoxDecoration(
         color: vibe.color,
         borderRadius: BorderRadius.circular(AppRadius.full),
@@ -322,22 +337,25 @@ class _MetaRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // mono → text-mono-label (Geist Mono, UPPERCASE, ls .08em); иначе sans.
     final label = Text(
-      text,
+      mono ? text.toUpperCase() : text,
       maxLines: truncate ? 1 : null,
       overflow: truncate ? TextOverflow.ellipsis : TextOverflow.clip,
-      style: TextStyle(
-        fontSize: 14, // text-sm
-        color: AppColors.mutedForeground,
-        fontFeatures: mono ? const [FontFeature.tabularFigures()] : null,
-      ),
+      style: mono
+          ? monoLabelStyle(fontSize: 14, color: AppColors.mutedForeground)
+          : const TextStyle(fontSize: 14, color: AppColors.mutedForeground),
     );
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 2),
-          child: Icon(icon, size: 16, color: AppColors.mutedForeground), // size-4
+          child: Icon(
+            icon,
+            size: 16,
+            color: AppColors.mutedForeground,
+          ), // size-4
         ),
         const SizedBox(width: 8), // gap-2
         Expanded(child: label),
@@ -358,10 +376,7 @@ class _DetailSkeleton extends StatelessWidget {
         // cover aspect-video rounded-2xl
         ClipRRect(
           borderRadius: BorderRadius.circular(AppRadius.xl2),
-          child: const AspectRatio(
-            aspectRatio: 16 / 9,
-            child: _SkeletonBox(),
-          ),
+          child: const AspectRatio(aspectRatio: 16 / 9, child: _SkeletonBox()),
         ),
         const SizedBox(height: 16),
         const _SkeletonBox(height: 32, widthFactor: 0.66), // h-8 w-2/3

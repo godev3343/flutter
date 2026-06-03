@@ -12,6 +12,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_toast.dart';
+import '../../../core/widgets/brand/mono_label.dart';
 
 /// Premium-фичи (дословно из источника).
 const _premiumFeatures = <String>[
@@ -56,11 +57,11 @@ class SubscriptionScreen extends StatelessWidget {
 
                 const SizedBox(height: 32), // space-y-8
 
-                // header space-y-2
-                const _MonoLabel(
+                // header space-y-2. web: иконка primary, текст наследует foreground.
+                const MonoLabel(
+                  'для пользователей',
                   icon: LucideIcons.sparkles,
-                  text: 'для пользователей',
-                  color: AppColors.primary,
+                  iconColor: AppColors.primary,
                 ),
                 const SizedBox(height: 8),
                 const Text(
@@ -117,10 +118,10 @@ class _PremiumCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          // блок цены
-          const _MonoLabel(
+          // блок цены. web: span text-primary → иконка и текст primary.
+          const MonoLabel(
+            'premium',
             icon: LucideIcons.crown,
-            text: 'premium',
             color: AppColors.primary,
           ),
           const SizedBox(height: 4), // space-y-1
@@ -137,7 +138,7 @@ class _PremiumCard extends StatelessWidget {
                 ),
               ),
               SizedBox(width: 6), // gap-1.5
-              _MonoLabel(text: '/ мес'),
+              MonoLabel('/ мес'),
             ],
           ),
           const SizedBox(height: 20), // mt-5
@@ -213,7 +214,7 @@ class _FreeCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              _MonoLabel(text: 'free · текущий план'),
+              MonoLabel('free · текущий план'),
               Text(
                 '0 ₸',
                 style: TextStyle(
@@ -258,39 +259,6 @@ class _BackLink extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Моно-лейбл: UPPERCASE, letter-spacing .08em, опц. иконка size-3.5 (14).
-class _MonoLabel extends StatelessWidget {
-  const _MonoLabel({
-    required this.text,
-    this.icon,
-    this.color = AppColors.textMute,
-  });
-
-  final String text;
-  final IconData? icon;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = TextStyle(
-      fontSize: 12,
-      fontWeight: FontWeight.w500,
-      letterSpacing: 0.96, // .08em ≈ 12 * 0.08
-      color: color,
-    );
-    final label = Text(text.toUpperCase(), style: style);
-    if (icon == null) return label;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 14, color: color), // size-3.5
-        const SizedBox(width: 6), // gap-1.5
-        label,
-      ],
     );
   }
 }

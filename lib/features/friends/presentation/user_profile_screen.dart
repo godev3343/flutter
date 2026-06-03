@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/brand/mono_label.dart';
 import 'package:go_app/features/friends/lib/vibe_match.dart';
 
 import '../../auth/application/auth_controller.dart';
@@ -150,7 +151,7 @@ class _VibesSection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const _MonoLabel('Совпадение вайбов'),
+                    const MonoLabel('Совпадение вайбов'),
                     const SizedBox(height: 2), // space-y-0.5
                     Text(
                       matchPhrase(match!),
@@ -165,7 +166,7 @@ class _VibesSection extends StatelessWidget {
               ],
             )
           else
-            const _MonoLabel('Вайбы'),
+            const MonoLabel('Вайбы'),
           const SizedBox(height: 16), // space-y-4
           Wrap(
             spacing: 8, // gap-2
@@ -173,27 +174,6 @@ class _VibesSection extends StatelessWidget {
             children: [for (final v in theirVibes) VibeBadge(vibe: v)],
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// `.text-mono-label`: mono, uppercase, ls .08em, textMute. В users/[id] класс
-/// БЕЗ text-xs → наследует базовый ~16px (ls .08em @16 = 1.28), а не 12px.
-class _MonoLabel extends StatelessWidget {
-  const _MonoLabel(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text.toUpperCase(),
-      style: const TextStyle(
-        fontFamily: 'monospace',
-        fontSize: 16, // наследует базовый размер (web .text-mono-label без text-xs)
-        letterSpacing: 1.28, // .08em @ 16px
-        color: AppColors.textMute,
       ),
     );
   }

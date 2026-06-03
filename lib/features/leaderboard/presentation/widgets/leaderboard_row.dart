@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/brand/mono_label.dart';
 import '../../../../core/widgets/brand/user_avatar.dart';
 import '../../data/leaderboard_models.dart';
 
@@ -121,15 +122,12 @@ class _LeaderboardRowItemState extends State<LeaderboardRowItem> {
                         ),
                         if (isMe) ...[
                           const SizedBox(width: 6), // gap-1.5
-                          // text-mono-label text-primary: uppercase + ls .08em.
-                          const Text(
-                            'ВЫ',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.96, // .08em @ 12px
-                              color: AppColors.primary,
-                            ),
+                          // text-mono-label text-primary (Geist Mono).
+                          const MonoLabel(
+                            'вы',
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primary,
                           ),
                         ],
                       ],

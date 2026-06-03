@@ -19,6 +19,10 @@ abstract final class AppRadius {
 abstract final class AppTheme {
   static const String fontFamily = 'Geist';
 
+  /// Моноширинный шрифт для `.text-mono-label` (web: Geist Mono). Бандлится в
+  /// assets/fonts (GeistMono-Regular/Medium). См. core/widgets/brand/mono_label.dart.
+  static const String monoFontFamily = 'GeistMono';
+
   static ThemeData get dark {
     const scheme = ColorScheme.dark(
       primary: AppColors.primary,

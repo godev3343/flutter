@@ -12,6 +12,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/brand/mono_label.dart';
 import '../../data/event_models.dart';
 import '../event_date_format.dart';
 
@@ -59,7 +60,8 @@ class EventCard extends StatelessWidget {
                         ? Image.network(
                             event.coverUrl!,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => const _CoverPlaceholder(),
+                            errorBuilder: (_, _, _) =>
+                                const _CoverPlaceholder(),
                           )
                         : const _CoverPlaceholder(),
                   ),
@@ -76,12 +78,13 @@ class EventCard extends StatelessWidget {
                           color: AppColors.background.withValues(alpha: 0.85),
                           borderRadius: BorderRadius.circular(AppRadius.full),
                         ),
+                        // web: text-mono-label text-foreground (Geist Mono),
+                        // бейдж наследует базовый размер (16px).
                         child: Text(
-                          event.price!,
-                          style: const TextStyle(
-                            fontSize: 12,
+                          event.price!.toUpperCase(),
+                          style: monoLabelStyle(
+                            fontSize: 16,
                             color: AppColors.foreground,
-                            fontFeatures: [FontFeature.tabularFigures()],
                           ),
                         ),
                       ),
@@ -91,7 +94,12 @@ class EventCard extends StatelessWidget {
             ),
 
             // контент-блок p-4 gap-2 (+ featured gradient)
-            _ContentBlock(event: event, featured: featured, dateLabel: dateLabel, placeLabel: placeLabel),
+            _ContentBlock(
+              event: event,
+              featured: featured,
+              dateLabel: dateLabel,
+              placeLabel: placeLabel,
+            ),
           ],
         ),
       ),
@@ -263,15 +271,14 @@ class _MetaRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // mono → text-mono-label (Geist Mono, UPPERCASE, ls .08em); иначе обычный sans.
     final label = Text(
-      text,
+      mono ? text.toUpperCase() : text,
       maxLines: 1,
       overflow: truncate ? TextOverflow.ellipsis : TextOverflow.clip,
-      style: TextStyle(
-        fontSize: 12, // text-xs
-        color: AppColors.mutedForeground,
-        fontFeatures: mono ? const [FontFeature.tabularFigures()] : null,
-      ),
+      style: mono
+          ? monoLabelStyle(fontSize: 12, color: AppColors.mutedForeground)
+          : const TextStyle(fontSize: 12, color: AppColors.mutedForeground),
     );
     return Row(
       children: [
