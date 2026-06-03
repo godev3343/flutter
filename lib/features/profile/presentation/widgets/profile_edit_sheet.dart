@@ -142,7 +142,8 @@ class _ProfileEditSheetState extends ConsumerState<_ProfileEditSheet> {
                     foregroundColor: AppColors.foreground,
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    // a11y: padded даёт ≥48 touch-target, визуал ссылки компактный.
+                    tapTargetSize: MaterialTapTargetSize.padded,
                   ),
                   icon: const Icon(LucideIcons.arrowLeft, size: 16),
                   label: const Text('Назад к профилю'),
@@ -307,7 +308,7 @@ class _AvatarDropZone extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Opacity(
-      opacity: 0.60, // is_busy/disabled → opacity-80 в оригинале; здесь read-only
+      opacity: 0.80, // web disabled/busy → opacity-80; здесь read-only зона
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(24), // p-6
