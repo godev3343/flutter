@@ -11,7 +11,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/network/api_error.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_toast.dart';
+import '../../../../core/widgets/brand/user_avatar.dart';
 import '../../../../core/widgets/brand/vibe_selector.dart';
 import '../../../auth/application/auth_controller.dart';
 import '../../data/profile_repository.dart';
@@ -65,9 +67,9 @@ class _ProfileEditSheetState extends ConsumerState<_ProfileEditSheet> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _displayName;
   late final TextEditingController _bio;
-  late final TextEditingController _avatarUrl;
   late final TextEditingController _aiContext;
   late List<Vibe> _vibes;
+  int _aiLen = 0;
   bool _busy = false;
 
   @override
@@ -75,16 +77,23 @@ class _ProfileEditSheetState extends ConsumerState<_ProfileEditSheet> {
     super.initState();
     _displayName = TextEditingController(text: widget.displayName);
     _bio = TextEditingController(text: widget.bio);
-    _avatarUrl = TextEditingController(text: widget.avatarUrl);
     _aiContext = TextEditingController(text: widget.aiContext);
+    _aiLen = widget.aiContext.length;
+    _aiContext.addListener(_onAiChanged);
     _vibes = [...widget.preferredVibes];
+  }
+
+  void _onAiChanged() {
+    if (_aiContext.text.length != _aiLen) {
+      setState(() => _aiLen = _aiContext.text.length);
+    }
   }
 
   @override
   void dispose() {
     _displayName.dispose();
     _bio.dispose();
-    _avatarUrl.dispose();
+    _aiContext.removeListener(_onAiChanged);
     _aiContext.dispose();
     super.dispose();
   }
@@ -96,7 +105,9 @@ class _ProfileEditSheetState extends ConsumerState<_ProfileEditSheet> {
       await ref.read(profileRepositoryProvider).updateMe(
             displayName: _displayName.text.trim(),
             bio: _bio.text.trim(),
-            avatarUrl: _avatarUrl.text.trim(),
+            // BLOCKED: смена аватара недоступна (нет image_picker/медиа-пайплайна).
+            // Отправляем текущий avatarUrl без изменений.
+            avatarUrl: widget.avatarUrl,
             preferredVibes: _vibes,
             aiContext: _aiContext.text.trim(),
           );
@@ -163,14 +174,16 @@ class _ProfileEditSheetState extends ConsumerState<_ProfileEditSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _Label('Аватар (ссылка)'),
+                  // Аватар: порт ImagePicker(purpose=avatar, rounded).
+                  // BLOCKED — выбор/загрузка нового фото пока недоступны
+                  // (нет image_picker и медиа-пайплайна presign→R2),
+                  // поэтому дроп-зона в disabled-состоянии (opacity 60%),
+                  // показывает текущий аватар read-only.
+                  _Label('Аватар'),
                   const SizedBox(height: 8),
-                  TextFormField(
-                    controller: _avatarUrl,
-                    enabled: !_busy,
-                    decoration: const InputDecoration(
-                      hintText: 'https://...',
-                    ),
+                  _AvatarDropZone(
+                    avatarUrl: widget.avatarUrl,
+                    name: widget.displayName,
                   ),
                   const SizedBox(height: 16),
 
@@ -201,6 +214,7 @@ class _ProfileEditSheetState extends ConsumerState<_ProfileEditSheet> {
                     decoration: const InputDecoration(
                       hintText: 'Несколько слов о себе',
                       alignLabelWithHint: true,
+                      counterText: '', // оригинал: maxLength без видимого счётчика
                     ),
                     validator: (v) => (v ?? '').trim().length > 280
                         ? 'Максимум 280 символов'
@@ -227,10 +241,20 @@ class _ProfileEditSheetState extends ConsumerState<_ProfileEditSheet> {
                     decoration: const InputDecoration(
                       hintText: 'Что AI должен знать о тебе',
                       alignLabelWithHint: true,
+                      counterText: '', // счётчик рисуем вручную ниже (как в оригинале)
                     ),
                     validator: (v) => (v ?? '').trim().length > 500
                         ? 'Максимум 500 символов'
                         : null,
+                  ),
+                  const SizedBox(height: 8), // space-y-2
+                  // Счётчик «{len} / 500» — text-muted-foreground text-xs.
+                  Text(
+                    '$_aiLen / 500',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.mutedForeground,
+                    ),
                   ),
                 ],
               ),
@@ -265,6 +289,40 @@ class _ProfileEditSheetState extends ConsumerState<_ProfileEditSheet> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Дроп-зона аватара (порт ImagePicker rounded), disabled-состояние.
+/// Визуал: border-2 border-dashed rounded-lg p-6, по центру круглое превью
+/// текущего аватара (h-32 w-32 = 128) или инициалы. Opacity 60% — выбор
+/// нового фото пока недоступен (BLOCKED: нет image_picker/медиа-пайплайна).
+class _AvatarDropZone extends StatelessWidget {
+  const _AvatarDropZone({required this.avatarUrl, required this.name});
+
+  final String avatarUrl;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    return Opacity(
+      opacity: 0.60, // is_busy/disabled → opacity-80 в оригинале; здесь read-only
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(24), // p-6
+        decoration: BoxDecoration(
+          // border-2 border-dashed border-muted-foreground/25.
+          borderRadius: BorderRadius.circular(AppRadius.lg), // rounded-lg = 16
+          border: Border.all(
+            color: AppColors.mutedForeground.withValues(alpha: 0.25),
+            width: 2,
+          ),
+        ),
+        child: Center(
+          // rounded preview: h-32 w-32 = 128.
+          child: UserAvatar(src: avatarUrl, name: name, size: 128),
+        ),
+      ),
     );
   }
 }
