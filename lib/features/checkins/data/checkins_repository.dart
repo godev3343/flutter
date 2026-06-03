@@ -1,6 +1,7 @@
 // lib/features/checkins/data/checkins_repository.dart
 //
 // Тонкая обёртка над dio. Эндпоинты 1:1 с ../frontend/src/features/checkins/api.ts:
+//   GET    /api/feed/          — лента чек-инов друзей (cursor pagination)
 //   GET    /api/checkins/me/   — мои чек-ины (cursor pagination)
 //   POST   /api/checkins/{id}/like/   — лайк
 //   DELETE /api/checkins/{id}/like/   — анлайк
@@ -14,6 +15,15 @@ class CheckinsRepository {
   CheckinsRepository(this._dio);
 
   final Dio _dio;
+
+  /// Лента чек-инов друзей. `cursor` — значение query-param `cursor` из next-URL.
+  Future<CheckinsPage> fetchFeed([String? cursor]) async {
+    final res = await _dio.get<Map<String, dynamic>>(
+      '/api/feed/',
+      queryParameters: cursor != null ? {'cursor': cursor} : null,
+    );
+    return CheckinsPage.fromJson(res.data!);
+  }
 
   /// Мои чек-ины. `cursor` — значение query-param `cursor` из next-URL.
   Future<CheckinsPage> fetchMyCheckins([String? cursor]) async {

@@ -126,7 +126,11 @@ class CheckinCard extends StatelessWidget {
               ),
               label: Text(
                 '${checkin.likesCount}',
-                style: const TextStyle(fontSize: 14),
+                // tabular-nums — счётчик не дёргается по ширине при лайке.
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
               ),
             ),
           ),
