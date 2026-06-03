@@ -6,7 +6,7 @@
 // тогда здесь появится репозиторий и модель PlaceMarker (freezed).
 import 'dart:math' as math;
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/model/vibe.dart';
 
 class SamplePlace {
   const SamplePlace(this.lat, this.lng, this.vibe);

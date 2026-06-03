@@ -2,7 +2,7 @@
 //
 // Порт ../frontend/src/features/friends/lib/vibe-match.ts.
 // Процент совпадения вайбов двух юзеров (Jaccard-индекс) + текстовая фраза.
-import '../../../core/theme/app_colors.dart';
+import '../../../core/model/vibe.dart';
 
 /// Процент совпадения вайбов двух юзеров — Jaccard-индекс:
 /// |пересечение| / |объединение| * 100. Симметричен (одно и то же число

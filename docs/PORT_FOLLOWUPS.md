@@ -39,7 +39,7 @@
 | 25 | onboarding | NIT | Loading-кнопка step1 теряет ArrowRight (web всегда рисует стрелку, меняет только текст) | onboarding_screen.dart:227-236 | сохранить иконку при submit | [x] |
 | 26 | onboarding | NIT | Ошибка consent показывается тостом, web — инлайн под чекбоксом | onboarding_screen.dart:63-64 | инлайн-текст ошибки | [x] |
 | 27 | onboarding | NIT (a11y) | Touch target чекбокса ~20px (<48), лейбл не тапается | onboarding_screen.dart:194-206 | InkWell на всю строку consent | [x] |
-| 28 | архитектура | NIT | enum `Vibe` живёт в core/theme/app_colors.dart → data-слой (auth_repository) импортирует theme | auth_repository.dart:10 | вынести `Vibe` в core/model или data | [ ] |
+| 28 | архитектура | NIT | enum `Vibe` живёт в core/theme/app_colors.dart → data-слой (auth_repository) импортирует theme | auth_repository.dart:10 | вынесен в core/model/vibe.dart; app_colors ре-экспортит для presentation; data-файлы импортируют model напрямую | [x] |
 | 29 | onboarding | TODO | `track('signup_completed')` после step1: нет analytics-обёртки (PostHog только setup) — оставлен `// TODO(analytics)` | onboarding_screen.dart (step1 success) | завести thin analytics-обёртку | [ ] |
 | 30 | profile-edit | BLOCKED | Аватар: нет `image_picker`/медиа-пайплайна — зона disabled, фото выбрать нельзя | profile_edit_sheet.dart (_AvatarDropZone) | добавить image_picker + media repo (presign→R2→confirm), подключить onChange | [ ] |
 | 31 | profile-edit | SPEC-MISMATCH | frontend `schemas.ts`: avatar НЕ шлётся на `PATCH /me` (отдельный upload); спека описывала avatar_asset_id-парсинг. Убран destructive `null`-reset; контракт сверить после медиа | profile_repository.dart:34-41 | сверить avatar-контракт mobile↔бэк после пайплайна; спека чинена | [x] |

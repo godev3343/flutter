@@ -6,7 +6,7 @@
 // json_serializable трактует null как «нет значения» и подставляет дефолт.
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/model/vibe.dart';
 
 part 'auth_models.freezed.dart';
 part 'auth_models.g.dart';

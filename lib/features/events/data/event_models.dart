@@ -11,7 +11,7 @@
 // DRF LimitOffsetPagination: {count, next, previous, results}.
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/model/vibe.dart';
 
 part 'event_models.freezed.dart';
 

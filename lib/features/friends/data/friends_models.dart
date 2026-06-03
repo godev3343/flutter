@@ -11,7 +11,7 @@
 // null для пустых). preferred_vibes/status переиспользуем из auth_models.
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/model/vibe.dart';
 import '../../auth/data/auth_models.dart';
 
 part 'friends_models.freezed.dart';
