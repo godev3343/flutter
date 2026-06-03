@@ -42,6 +42,9 @@ dependencies:
   # Открытие внешних ссылок («Открыть на сайте» в деталях события)
   url_launcher: ^6.3.1
 
+  # Выбор изображений (аватар, фото отзыва → media-пайплайн presign→R2→confirm)
+  image_picker: ^1.1.2
+
   # Analytics
   posthog_flutter: ^4.10.0
 

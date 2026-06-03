@@ -66,5 +66,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Доступ к галерее нужен, чтобы выбрать фото профиля или к отзыву.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Доступ к камере нужен, чтобы сделать фото для профиля или отзыва.</string>
 </dict>
 </plist>

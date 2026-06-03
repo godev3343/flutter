@@ -31,12 +31,13 @@ class ProfileRepository {
       'ai_context': aiContext,
     };
 
-    // Аватар: в ../frontend (schemas.ts) avatar НЕ шлётся на PATCH /me — он
-    // меняется отдельным upload-флоу. Шлём avatar_asset_id ТОЛЬКО когда в URL
-    // реально есть asset_id (.../avatars/{id}/...). Пустой URL — поле НЕ шлём
-    // (раньше слался avatar_asset_id:null → риск случайного сброса аватара).
-    // Полная сверка контракта — после медиа-пайплайна (PORT_FOLLOWUPS).
-    if (avatarUrl.isNotEmpty) {
+    // Аватар (1:1 с web friends/api.ts): на PATCH /me шлём avatar_asset_id, не URL.
+    //   - непустой URL с asset_id (.../avatars/{id}/...) → avatar_asset_id;
+    //   - пустой URL (пользователь удалил фото в ImagePicker) → null (сброс аватара);
+    //   - непустой URL без asset_id (google-аватар и т.п.) → поле не шлём.
+    if (avatarUrl.isEmpty) {
+      payload['avatar_asset_id'] = null;
+    } else {
       final match = RegExp(r'/avatars/(\d+)/').firstMatch(avatarUrl);
       if (match != null) {
         payload['avatar_asset_id'] = int.parse(match.group(1)!);

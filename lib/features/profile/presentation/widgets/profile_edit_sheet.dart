@@ -11,11 +11,11 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/network/api_error.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_toast.dart';
-import '../../../../core/widgets/brand/user_avatar.dart';
 import '../../../../core/widgets/brand/vibe_selector.dart';
 import '../../../auth/application/auth_controller.dart';
+import '../../../media/data/media_models.dart';
+import '../../../media/presentation/image_picker_field.dart';
 import '../../data/profile_repository.dart';
 
 /// Показывает полноэкранный sheet редактирования профиля.
@@ -69,8 +69,10 @@ class _ProfileEditSheetState extends ConsumerState<_ProfileEditSheet> {
   late final TextEditingController _bio;
   late final TextEditingController _aiContext;
   late List<Vibe> _vibes;
+  late String _avatarUrl;
   int _aiLen = 0;
   bool _busy = false;
+  bool _avatarBusy = false; // идёт загрузка фото — блокируем сабмит
 
   @override
   void initState() {
@@ -81,6 +83,7 @@ class _ProfileEditSheetState extends ConsumerState<_ProfileEditSheet> {
     _aiLen = widget.aiContext.length;
     _aiContext.addListener(_onAiChanged);
     _vibes = [...widget.preferredVibes];
+    _avatarUrl = widget.avatarUrl;
   }
 
   void _onAiChanged() {
@@ -105,9 +108,9 @@ class _ProfileEditSheetState extends ConsumerState<_ProfileEditSheet> {
       await ref.read(profileRepositoryProvider).updateMe(
             displayName: _displayName.text.trim(),
             bio: _bio.text.trim(),
-            // BLOCKED: смена аватара недоступна (нет image_picker/медиа-пайплайна).
-            // Отправляем текущий avatarUrl без изменений.
-            avatarUrl: widget.avatarUrl,
+            // avatarUrl — public_url из media-пайплайна; updateMe вытащит из него
+            // avatar_asset_id (.../avatars/{id}/...), как делает web.
+            avatarUrl: _avatarUrl,
             preferredVibes: _vibes,
             aiContext: _aiContext.text.trim(),
           );
@@ -176,15 +179,17 @@ class _ProfileEditSheetState extends ConsumerState<_ProfileEditSheet> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Аватар: порт ImagePicker(purpose=avatar, rounded).
-                  // BLOCKED — выбор/загрузка нового фото пока недоступны
-                  // (нет image_picker и медиа-пайплайна presign→R2),
-                  // поэтому дроп-зона в disabled-состоянии (opacity 60%),
-                  // показывает текущий аватар read-only.
-                  _Label('Аватар'),
-                  const SizedBox(height: 8),
-                  _AvatarDropZone(
-                    avatarUrl: widget.avatarUrl,
-                    name: widget.displayName,
+                  ImagePickerField(
+                    purpose: UploadPurpose.avatar,
+                    value: _avatarUrl,
+                    rounded: true,
+                    label: 'Аватар',
+                    onChanged: (url, _) => setState(() => _avatarUrl = url),
+                    onPhaseChanged: (p) => setState(() {
+                      _avatarBusy = p == UploadPhase.uploading ||
+                          p == UploadPhase.confirming ||
+                          p == UploadPhase.processing;
+                    }),
                   ),
                   const SizedBox(height: 16),
 
@@ -283,7 +288,8 @@ class _ProfileEditSheetState extends ConsumerState<_ProfileEditSheet> {
               const SizedBox(width: 8), // gap-2
               Expanded(
                 child: FilledButton(
-                  onPressed: _busy ? null : _submit,
+                  // блокируем сабмит пока фото грузится (бэк отбивает не-ready).
+                  onPressed: (_busy || _avatarBusy) ? null : _submit,
                   child: Text(_busy ? 'Сохраняем…' : 'Сохранить'),
                 ),
               ),
@@ -291,40 +297,6 @@ class _ProfileEditSheetState extends ConsumerState<_ProfileEditSheet> {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Дроп-зона аватара (порт ImagePicker rounded), disabled-состояние.
-/// Визуал: border-2 border-dashed rounded-lg p-6, по центру круглое превью
-/// текущего аватара (h-32 w-32 = 128) или инициалы. Opacity 60% — выбор
-/// нового фото пока недоступен (BLOCKED: нет image_picker/медиа-пайплайна).
-class _AvatarDropZone extends StatelessWidget {
-  const _AvatarDropZone({required this.avatarUrl, required this.name});
-
-  final String avatarUrl;
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    return Opacity(
-      opacity: 0.80, // web disabled/busy → opacity-80; здесь read-only зона
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(24), // p-6
-        decoration: BoxDecoration(
-          // border-2 border-dashed border-muted-foreground/25.
-          borderRadius: BorderRadius.circular(AppRadius.lg), // rounded-lg = 16
-          border: Border.all(
-            color: AppColors.mutedForeground.withValues(alpha: 0.25),
-            width: 2,
-          ),
-        ),
-        child: Center(
-          // rounded preview: h-32 w-32 = 128.
-          child: UserAvatar(src: avatarUrl, name: name, size: 128),
-        ),
-      ),
     );
   }
 }

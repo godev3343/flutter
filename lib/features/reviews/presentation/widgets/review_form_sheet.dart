@@ -9,8 +9,8 @@
 // Submit: create → ReviewsActions.create + toast «Отзыв опубликован»;
 //   edit → частичный patch только из изменённых полей (пустой → закрыть);
 //   update → toast «Отзыв обновлён». 409 review_exists → info-toast + закрыть.
-//
-// BLOCKED — фото: нет ImagePicker/медиа-пайплайна, поле выбора фото не выводим.
+//   Фото (необязательно) — ImagePicker(purpose=review): на create шлём photo_key,
+//   на edit — только если фото менялось (photoTouched), null = удалить.
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +18,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_error.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_toast.dart';
+import '../../../media/data/media_models.dart';
+import '../../../media/presentation/image_picker_field.dart';
 import '../../application/reviews_controllers.dart';
 import '../../data/review_models.dart';
 import 'rating_input.dart';
@@ -53,6 +55,13 @@ class _ReviewFormSheetState extends ConsumerState<_ReviewFormSheet> {
   bool _ratingError = false;
   bool _pending = false;
 
+  // Фото отзыва (media-пайплайн). photoKey идёт на бэк; photoTouched — менялось ли
+  // фото (на edit шлём photo_key только если да); photoBusy — идёт ли загрузка.
+  late String _photoUrl;
+  String? _photoKey;
+  bool _photoTouched = false;
+  bool _photoBusy = false;
+
   bool get _isEdit => widget.editing != null;
 
   @override
@@ -60,6 +69,7 @@ class _ReviewFormSheetState extends ConsumerState<_ReviewFormSheet> {
     super.initState();
     _rating = widget.editing?.rating ?? 0;
     _text = TextEditingController(text: widget.editing?.text ?? '');
+    _photoUrl = widget.editing?.photoUrl ?? '';
   }
 
   @override
@@ -89,11 +99,16 @@ class _ReviewFormSheetState extends ConsumerState<_ReviewFormSheet> {
     try {
       if (_isEdit) {
         final editing = widget.editing!;
-        // Частичный patch только из изменённых полей.
-        final input = UpdateReviewInput(
-          rating: _rating != editing.rating ? _rating : null,
-          text: text != editing.text ? text : null,
-        );
+        final ratingChanged = _rating != editing.rating ? _rating : null;
+        final textChanged = text != editing.text ? text : null;
+        // photo_key шлём только если фото менялось (null = удалить, строка = заменить).
+        final input = _photoTouched
+            ? UpdateReviewInput(
+                rating: ratingChanged,
+                text: textChanged,
+                photoKey: _photoKey,
+              )
+            : UpdateReviewInput(rating: ratingChanged, text: textChanged);
         if (input.isEmpty) {
           _close();
           return;
@@ -104,7 +119,7 @@ class _ReviewFormSheetState extends ConsumerState<_ReviewFormSheet> {
           _close();
         }
       } else {
-        await actions.create(rating: _rating, text: text);
+        await actions.create(rating: _rating, text: text, photoKey: _photoKey);
         if (mounted) {
           showSuccessToast(context, 'Отзыв опубликован');
           _close();
@@ -132,7 +147,7 @@ class _ReviewFormSheetState extends ConsumerState<_ReviewFormSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final submitDisabled = _pending || _rating < 1;
+    final submitDisabled = _pending || _rating < 1 || _photoBusy;
     final submitLabel = _pending
         ? 'Сохранение...'
         : _isEdit
@@ -193,6 +208,25 @@ class _ReviewFormSheetState extends ConsumerState<_ReviewFormSheet> {
               alignLabelWithHint: true,
               counterText: '',
             ),
+          ),
+          const SizedBox(height: 16),
+
+          // Фото (необязательно)
+          const _Label('Фото (необязательно)'),
+          const SizedBox(height: 8),
+          ImagePickerField(
+            purpose: UploadPurpose.review,
+            value: _photoUrl,
+            onChanged: (url, key) => setState(() {
+              _photoUrl = url;
+              _photoKey = key;
+              _photoTouched = true;
+            }),
+            onPhaseChanged: (p) => setState(() {
+              _photoBusy = p == UploadPhase.uploading ||
+                  p == UploadPhase.confirming ||
+                  p == UploadPhase.processing;
+            }),
           ),
           const SizedBox(height: 16),
 
