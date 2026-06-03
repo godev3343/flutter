@@ -31,6 +31,9 @@ abstract final class AppColors {
   // rose-500 — заливка сердечка лайкнутого чек-ина (Tailwind fill-rose-500).
   static const Color rose = Color(0xFFF43F5E);
 
+  // Звезда рейтинга — Tailwind yellow-400 (fill/text-yellow-400 в отзывах).
+  static const Color ratingStar = Color(0xFFFACC15);
+
   // Бордеры/инпуты — полупрозрачные
   static const Color border = Color(0x7345474E); // oklch(0.4 0.012 270 / .45)
 
