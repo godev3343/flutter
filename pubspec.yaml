@@ -31,9 +31,8 @@ dependencies:
   # Auth
   google_sign_in: ^6.2.2
 
-  # Map
-  flutter_map: ^7.0.2
-  vector_map_tiles: ^8.0.0
+  # Map (spike: maplibre_gl)
+  maplibre_gl: ^0.26.0
   latlong2: ^0.9.1
 
   # UI
