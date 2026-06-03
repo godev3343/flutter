@@ -411,6 +411,451 @@ abstract class _PublicUser implements PublicUser {
       throw _privateConstructorUsedError;
 }
 
+UserProfile _$UserProfileFromJson(Map<String, dynamic> json) {
+  return _UserProfile.fromJson(json);
+}
+
+/// @nodoc
+mixin _$UserProfile {
+  int get id => throw _privateConstructorUsedError;
+  @JsonKey(name: 'display_name')
+  String get displayName => throw _privateConstructorUsedError;
+  @JsonKey(name: 'avatar_url')
+  String get avatarUrl => throw _privateConstructorUsedError;
+  String get bio => throw _privateConstructorUsedError;
+  int get points => throw _privateConstructorUsedError;
+  @JsonKey(name: 'friends_count')
+  int get friendsCount => throw _privateConstructorUsedError;
+  @JsonKey(name: 'checkins_count')
+  int get checkinsCount => throw _privateConstructorUsedError;
+  UserStatus? get status => throw _privateConstructorUsedError;
+  @JsonKey(name: 'preferred_vibes', unknownEnumValue: Vibe.calm)
+  List<Vibe> get preferredVibes => throw _privateConstructorUsedError; // friendship_status — CharField без enum-чека; unknownEnumValue → none.
+  // 'self' означает «это я сам» → UI редиректит на /profile.
+  @JsonKey(name: 'friendship_status', unknownEnumValue: FriendshipStatus.none)
+  FriendshipStatus get friendshipStatus => throw _privateConstructorUsedError;
+  @JsonKey(name: 'friendship_id')
+  int? get friendshipId => throw _privateConstructorUsedError;
+
+  /// Serializes this UserProfile to a JSON map.
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
+  /// Create a copy of UserProfile
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $UserProfileCopyWith<UserProfile> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $UserProfileCopyWith<$Res> {
+  factory $UserProfileCopyWith(
+    UserProfile value,
+    $Res Function(UserProfile) then,
+  ) = _$UserProfileCopyWithImpl<$Res, UserProfile>;
+  @useResult
+  $Res call({
+    int id,
+    @JsonKey(name: 'display_name') String displayName,
+    @JsonKey(name: 'avatar_url') String avatarUrl,
+    String bio,
+    int points,
+    @JsonKey(name: 'friends_count') int friendsCount,
+    @JsonKey(name: 'checkins_count') int checkinsCount,
+    UserStatus? status,
+    @JsonKey(name: 'preferred_vibes', unknownEnumValue: Vibe.calm)
+    List<Vibe> preferredVibes,
+    @JsonKey(name: 'friendship_status', unknownEnumValue: FriendshipStatus.none)
+    FriendshipStatus friendshipStatus,
+    @JsonKey(name: 'friendship_id') int? friendshipId,
+  });
+
+  $UserStatusCopyWith<$Res>? get status;
+}
+
+/// @nodoc
+class _$UserProfileCopyWithImpl<$Res, $Val extends UserProfile>
+    implements $UserProfileCopyWith<$Res> {
+  _$UserProfileCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of UserProfile
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? displayName = null,
+    Object? avatarUrl = null,
+    Object? bio = null,
+    Object? points = null,
+    Object? friendsCount = null,
+    Object? checkinsCount = null,
+    Object? status = freezed,
+    Object? preferredVibes = null,
+    Object? friendshipStatus = null,
+    Object? friendshipId = freezed,
+  }) {
+    return _then(
+      _value.copyWith(
+            id: null == id
+                ? _value.id
+                : id // ignore: cast_nullable_to_non_nullable
+                      as int,
+            displayName: null == displayName
+                ? _value.displayName
+                : displayName // ignore: cast_nullable_to_non_nullable
+                      as String,
+            avatarUrl: null == avatarUrl
+                ? _value.avatarUrl
+                : avatarUrl // ignore: cast_nullable_to_non_nullable
+                      as String,
+            bio: null == bio
+                ? _value.bio
+                : bio // ignore: cast_nullable_to_non_nullable
+                      as String,
+            points: null == points
+                ? _value.points
+                : points // ignore: cast_nullable_to_non_nullable
+                      as int,
+            friendsCount: null == friendsCount
+                ? _value.friendsCount
+                : friendsCount // ignore: cast_nullable_to_non_nullable
+                      as int,
+            checkinsCount: null == checkinsCount
+                ? _value.checkinsCount
+                : checkinsCount // ignore: cast_nullable_to_non_nullable
+                      as int,
+            status: freezed == status
+                ? _value.status
+                : status // ignore: cast_nullable_to_non_nullable
+                      as UserStatus?,
+            preferredVibes: null == preferredVibes
+                ? _value.preferredVibes
+                : preferredVibes // ignore: cast_nullable_to_non_nullable
+                      as List<Vibe>,
+            friendshipStatus: null == friendshipStatus
+                ? _value.friendshipStatus
+                : friendshipStatus // ignore: cast_nullable_to_non_nullable
+                      as FriendshipStatus,
+            friendshipId: freezed == friendshipId
+                ? _value.friendshipId
+                : friendshipId // ignore: cast_nullable_to_non_nullable
+                      as int?,
+          )
+          as $Val,
+    );
+  }
+
+  /// Create a copy of UserProfile
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $UserStatusCopyWith<$Res>? get status {
+    if (_value.status == null) {
+      return null;
+    }
+
+    return $UserStatusCopyWith<$Res>(_value.status!, (value) {
+      return _then(_value.copyWith(status: value) as $Val);
+    });
+  }
+}
+
+/// @nodoc
+abstract class _$$UserProfileImplCopyWith<$Res>
+    implements $UserProfileCopyWith<$Res> {
+  factory _$$UserProfileImplCopyWith(
+    _$UserProfileImpl value,
+    $Res Function(_$UserProfileImpl) then,
+  ) = __$$UserProfileImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({
+    int id,
+    @JsonKey(name: 'display_name') String displayName,
+    @JsonKey(name: 'avatar_url') String avatarUrl,
+    String bio,
+    int points,
+    @JsonKey(name: 'friends_count') int friendsCount,
+    @JsonKey(name: 'checkins_count') int checkinsCount,
+    UserStatus? status,
+    @JsonKey(name: 'preferred_vibes', unknownEnumValue: Vibe.calm)
+    List<Vibe> preferredVibes,
+    @JsonKey(name: 'friendship_status', unknownEnumValue: FriendshipStatus.none)
+    FriendshipStatus friendshipStatus,
+    @JsonKey(name: 'friendship_id') int? friendshipId,
+  });
+
+  @override
+  $UserStatusCopyWith<$Res>? get status;
+}
+
+/// @nodoc
+class __$$UserProfileImplCopyWithImpl<$Res>
+    extends _$UserProfileCopyWithImpl<$Res, _$UserProfileImpl>
+    implements _$$UserProfileImplCopyWith<$Res> {
+  __$$UserProfileImplCopyWithImpl(
+    _$UserProfileImpl _value,
+    $Res Function(_$UserProfileImpl) _then,
+  ) : super(_value, _then);
+
+  /// Create a copy of UserProfile
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? displayName = null,
+    Object? avatarUrl = null,
+    Object? bio = null,
+    Object? points = null,
+    Object? friendsCount = null,
+    Object? checkinsCount = null,
+    Object? status = freezed,
+    Object? preferredVibes = null,
+    Object? friendshipStatus = null,
+    Object? friendshipId = freezed,
+  }) {
+    return _then(
+      _$UserProfileImpl(
+        id: null == id
+            ? _value.id
+            : id // ignore: cast_nullable_to_non_nullable
+                  as int,
+        displayName: null == displayName
+            ? _value.displayName
+            : displayName // ignore: cast_nullable_to_non_nullable
+                  as String,
+        avatarUrl: null == avatarUrl
+            ? _value.avatarUrl
+            : avatarUrl // ignore: cast_nullable_to_non_nullable
+                  as String,
+        bio: null == bio
+            ? _value.bio
+            : bio // ignore: cast_nullable_to_non_nullable
+                  as String,
+        points: null == points
+            ? _value.points
+            : points // ignore: cast_nullable_to_non_nullable
+                  as int,
+        friendsCount: null == friendsCount
+            ? _value.friendsCount
+            : friendsCount // ignore: cast_nullable_to_non_nullable
+                  as int,
+        checkinsCount: null == checkinsCount
+            ? _value.checkinsCount
+            : checkinsCount // ignore: cast_nullable_to_non_nullable
+                  as int,
+        status: freezed == status
+            ? _value.status
+            : status // ignore: cast_nullable_to_non_nullable
+                  as UserStatus?,
+        preferredVibes: null == preferredVibes
+            ? _value._preferredVibes
+            : preferredVibes // ignore: cast_nullable_to_non_nullable
+                  as List<Vibe>,
+        friendshipStatus: null == friendshipStatus
+            ? _value.friendshipStatus
+            : friendshipStatus // ignore: cast_nullable_to_non_nullable
+                  as FriendshipStatus,
+        friendshipId: freezed == friendshipId
+            ? _value.friendshipId
+            : friendshipId // ignore: cast_nullable_to_non_nullable
+                  as int?,
+      ),
+    );
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$UserProfileImpl implements _UserProfile {
+  const _$UserProfileImpl({
+    required this.id,
+    @JsonKey(name: 'display_name') this.displayName = '',
+    @JsonKey(name: 'avatar_url') this.avatarUrl = '',
+    this.bio = '',
+    this.points = 0,
+    @JsonKey(name: 'friends_count') this.friendsCount = 0,
+    @JsonKey(name: 'checkins_count') this.checkinsCount = 0,
+    this.status,
+    @JsonKey(name: 'preferred_vibes', unknownEnumValue: Vibe.calm)
+    final List<Vibe> preferredVibes = const <Vibe>[],
+    @JsonKey(name: 'friendship_status', unknownEnumValue: FriendshipStatus.none)
+    this.friendshipStatus = FriendshipStatus.none,
+    @JsonKey(name: 'friendship_id') this.friendshipId,
+  }) : _preferredVibes = preferredVibes;
+
+  factory _$UserProfileImpl.fromJson(Map<String, dynamic> json) =>
+      _$$UserProfileImplFromJson(json);
+
+  @override
+  final int id;
+  @override
+  @JsonKey(name: 'display_name')
+  final String displayName;
+  @override
+  @JsonKey(name: 'avatar_url')
+  final String avatarUrl;
+  @override
+  @JsonKey()
+  final String bio;
+  @override
+  @JsonKey()
+  final int points;
+  @override
+  @JsonKey(name: 'friends_count')
+  final int friendsCount;
+  @override
+  @JsonKey(name: 'checkins_count')
+  final int checkinsCount;
+  @override
+  final UserStatus? status;
+  final List<Vibe> _preferredVibes;
+  @override
+  @JsonKey(name: 'preferred_vibes', unknownEnumValue: Vibe.calm)
+  List<Vibe> get preferredVibes {
+    if (_preferredVibes is EqualUnmodifiableListView) return _preferredVibes;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_preferredVibes);
+  }
+
+  // friendship_status — CharField без enum-чека; unknownEnumValue → none.
+  // 'self' означает «это я сам» → UI редиректит на /profile.
+  @override
+  @JsonKey(name: 'friendship_status', unknownEnumValue: FriendshipStatus.none)
+  final FriendshipStatus friendshipStatus;
+  @override
+  @JsonKey(name: 'friendship_id')
+  final int? friendshipId;
+
+  @override
+  String toString() {
+    return 'UserProfile(id: $id, displayName: $displayName, avatarUrl: $avatarUrl, bio: $bio, points: $points, friendsCount: $friendsCount, checkinsCount: $checkinsCount, status: $status, preferredVibes: $preferredVibes, friendshipStatus: $friendshipStatus, friendshipId: $friendshipId)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$UserProfileImpl &&
+            (identical(other.id, id) || other.id == id) &&
+            (identical(other.displayName, displayName) ||
+                other.displayName == displayName) &&
+            (identical(other.avatarUrl, avatarUrl) ||
+                other.avatarUrl == avatarUrl) &&
+            (identical(other.bio, bio) || other.bio == bio) &&
+            (identical(other.points, points) || other.points == points) &&
+            (identical(other.friendsCount, friendsCount) ||
+                other.friendsCount == friendsCount) &&
+            (identical(other.checkinsCount, checkinsCount) ||
+                other.checkinsCount == checkinsCount) &&
+            (identical(other.status, status) || other.status == status) &&
+            const DeepCollectionEquality().equals(
+              other._preferredVibes,
+              _preferredVibes,
+            ) &&
+            (identical(other.friendshipStatus, friendshipStatus) ||
+                other.friendshipStatus == friendshipStatus) &&
+            (identical(other.friendshipId, friendshipId) ||
+                other.friendshipId == friendshipId));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => Object.hash(
+    runtimeType,
+    id,
+    displayName,
+    avatarUrl,
+    bio,
+    points,
+    friendsCount,
+    checkinsCount,
+    status,
+    const DeepCollectionEquality().hash(_preferredVibes),
+    friendshipStatus,
+    friendshipId,
+  );
+
+  /// Create a copy of UserProfile
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$UserProfileImplCopyWith<_$UserProfileImpl> get copyWith =>
+      __$$UserProfileImplCopyWithImpl<_$UserProfileImpl>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$UserProfileImplToJson(this);
+  }
+}
+
+abstract class _UserProfile implements UserProfile {
+  const factory _UserProfile({
+    required final int id,
+    @JsonKey(name: 'display_name') final String displayName,
+    @JsonKey(name: 'avatar_url') final String avatarUrl,
+    final String bio,
+    final int points,
+    @JsonKey(name: 'friends_count') final int friendsCount,
+    @JsonKey(name: 'checkins_count') final int checkinsCount,
+    final UserStatus? status,
+    @JsonKey(name: 'preferred_vibes', unknownEnumValue: Vibe.calm)
+    final List<Vibe> preferredVibes,
+    @JsonKey(name: 'friendship_status', unknownEnumValue: FriendshipStatus.none)
+    final FriendshipStatus friendshipStatus,
+    @JsonKey(name: 'friendship_id') final int? friendshipId,
+  }) = _$UserProfileImpl;
+
+  factory _UserProfile.fromJson(Map<String, dynamic> json) =
+      _$UserProfileImpl.fromJson;
+
+  @override
+  int get id;
+  @override
+  @JsonKey(name: 'display_name')
+  String get displayName;
+  @override
+  @JsonKey(name: 'avatar_url')
+  String get avatarUrl;
+  @override
+  String get bio;
+  @override
+  int get points;
+  @override
+  @JsonKey(name: 'friends_count')
+  int get friendsCount;
+  @override
+  @JsonKey(name: 'checkins_count')
+  int get checkinsCount;
+  @override
+  UserStatus? get status;
+  @override
+  @JsonKey(name: 'preferred_vibes', unknownEnumValue: Vibe.calm)
+  List<Vibe> get preferredVibes; // friendship_status — CharField без enum-чека; unknownEnumValue → none.
+  // 'self' означает «это я сам» → UI редиректит на /profile.
+  @override
+  @JsonKey(name: 'friendship_status', unknownEnumValue: FriendshipStatus.none)
+  FriendshipStatus get friendshipStatus;
+  @override
+  @JsonKey(name: 'friendship_id')
+  int? get friendshipId;
+
+  /// Create a copy of UserProfile
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$UserProfileImplCopyWith<_$UserProfileImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
 /// @nodoc
 mixin _$Friendship {
   int get id => throw _privateConstructorUsedError;

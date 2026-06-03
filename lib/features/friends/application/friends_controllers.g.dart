@@ -6,8 +6,7 @@ part of 'friends_controllers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$friendshipIdLookupHash() =>
-    r'4ef9d251775dd87a1e0c07f73c28a303f197982b';
+String _$userProfileHash() => r'8d701a9e4d14c9472716cbc104f884a80b292273';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -29,6 +28,156 @@ class _SystemHash {
     return 0x1fffffff & (hash + ((0x00003fff & hash) << 15));
   }
 }
+
+/// Профиль чужого юзера для экрана /users/{id} (порт useUserProfile из
+/// hooks.ts). В вебе refetchOnMount: 'always' и без долгого кеша → autoDispose
+/// (дефолт @riverpod), family по id. UI сам обрабатывает friendshipStatus.self
+/// (редирект на /profile).
+///
+/// Copied from [userProfile].
+@ProviderFor(userProfile)
+const userProfileProvider = UserProfileFamily();
+
+/// Профиль чужого юзера для экрана /users/{id} (порт useUserProfile из
+/// hooks.ts). В вебе refetchOnMount: 'always' и без долгого кеша → autoDispose
+/// (дефолт @riverpod), family по id. UI сам обрабатывает friendshipStatus.self
+/// (редирект на /profile).
+///
+/// Copied from [userProfile].
+class UserProfileFamily extends Family<AsyncValue<UserProfile>> {
+  /// Профиль чужого юзера для экрана /users/{id} (порт useUserProfile из
+  /// hooks.ts). В вебе refetchOnMount: 'always' и без долгого кеша → autoDispose
+  /// (дефолт @riverpod), family по id. UI сам обрабатывает friendshipStatus.self
+  /// (редирект на /profile).
+  ///
+  /// Copied from [userProfile].
+  const UserProfileFamily();
+
+  /// Профиль чужого юзера для экрана /users/{id} (порт useUserProfile из
+  /// hooks.ts). В вебе refetchOnMount: 'always' и без долгого кеша → autoDispose
+  /// (дефолт @riverpod), family по id. UI сам обрабатывает friendshipStatus.self
+  /// (редирект на /profile).
+  ///
+  /// Copied from [userProfile].
+  UserProfileProvider call(int id) {
+    return UserProfileProvider(id);
+  }
+
+  @override
+  UserProfileProvider getProviderOverride(
+    covariant UserProfileProvider provider,
+  ) {
+    return call(provider.id);
+  }
+
+  static const Iterable<ProviderOrFamily>? _dependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
+
+  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
+      _allTransitiveDependencies;
+
+  @override
+  String? get name => r'userProfileProvider';
+}
+
+/// Профиль чужого юзера для экрана /users/{id} (порт useUserProfile из
+/// hooks.ts). В вебе refetchOnMount: 'always' и без долгого кеша → autoDispose
+/// (дефолт @riverpod), family по id. UI сам обрабатывает friendshipStatus.self
+/// (редирект на /profile).
+///
+/// Copied from [userProfile].
+class UserProfileProvider extends AutoDisposeFutureProvider<UserProfile> {
+  /// Профиль чужого юзера для экрана /users/{id} (порт useUserProfile из
+  /// hooks.ts). В вебе refetchOnMount: 'always' и без долгого кеша → autoDispose
+  /// (дефолт @riverpod), family по id. UI сам обрабатывает friendshipStatus.self
+  /// (редирект на /profile).
+  ///
+  /// Copied from [userProfile].
+  UserProfileProvider(int id)
+    : this._internal(
+        (ref) => userProfile(ref as UserProfileRef, id),
+        from: userProfileProvider,
+        name: r'userProfileProvider',
+        debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+            ? null
+            : _$userProfileHash,
+        dependencies: UserProfileFamily._dependencies,
+        allTransitiveDependencies: UserProfileFamily._allTransitiveDependencies,
+        id: id,
+      );
+
+  UserProfileProvider._internal(
+    super._createNotifier, {
+    required super.name,
+    required super.dependencies,
+    required super.allTransitiveDependencies,
+    required super.debugGetCreateSourceHash,
+    required super.from,
+    required this.id,
+  }) : super.internal();
+
+  final int id;
+
+  @override
+  Override overrideWith(
+    FutureOr<UserProfile> Function(UserProfileRef provider) create,
+  ) {
+    return ProviderOverride(
+      origin: this,
+      override: UserProfileProvider._internal(
+        (ref) => create(ref as UserProfileRef),
+        from: from,
+        name: null,
+        dependencies: null,
+        allTransitiveDependencies: null,
+        debugGetCreateSourceHash: null,
+        id: id,
+      ),
+    );
+  }
+
+  @override
+  AutoDisposeFutureProviderElement<UserProfile> createElement() {
+    return _UserProfileProviderElement(this);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is UserProfileProvider && other.id == id;
+  }
+
+  @override
+  int get hashCode {
+    var hash = _SystemHash.combine(0, runtimeType.hashCode);
+    hash = _SystemHash.combine(hash, id.hashCode);
+
+    return _SystemHash.finish(hash);
+  }
+}
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+mixin UserProfileRef on AutoDisposeFutureProviderRef<UserProfile> {
+  /// The parameter `id` of this provider.
+  int get id;
+}
+
+class _UserProfileProviderElement
+    extends AutoDisposeFutureProviderElement<UserProfile>
+    with UserProfileRef {
+  _UserProfileProviderElement(super.provider);
+
+  @override
+  int get id => (origin as UserProfileProvider).id;
+}
+
+String _$friendshipIdLookupHash() =>
+    r'4ef9d251775dd87a1e0c07f73c28a303f197982b';
 
 /// Достаёт friendship_id заявки по userId из загруженных списков incoming/
 /// outgoing (порт useFriendshipIdLookup): бэк не отдаёт friendship_id в выдаче

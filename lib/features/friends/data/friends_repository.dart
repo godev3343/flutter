@@ -24,6 +24,13 @@ class FriendsRepository {
 
   final Dio _dio;
 
+  /// GET /api/users/{id} — профиль чужого юзера (UserPublicSerializer).
+  /// Порт fetchUserProfile из api.ts. Без trailing slash.
+  Future<UserProfile> fetchUserProfile(int id) async {
+    final res = await _dio.get<Map<String, dynamic>>('/api/users/$id');
+    return UserProfile.fromApi(res.data!);
+  }
+
   Future<Paginated<PublicUser>> searchUsers(String query, [String? cursor]) async {
     final params = <String, dynamic>{'q': query};
     if (cursor != null) params['offset'] = cursor;

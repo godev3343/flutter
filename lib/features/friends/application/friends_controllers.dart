@@ -151,6 +151,15 @@ class SearchUsersController extends _$SearchUsersController {
   }
 }
 
+/// Профиль чужого юзера для экрана /users/{id} (порт useUserProfile из
+/// hooks.ts). В вебе refetchOnMount: 'always' и без долгого кеша → autoDispose
+/// (дефолт @riverpod), family по id. UI сам обрабатывает friendshipStatus.self
+/// (редирект на /profile).
+@riverpod
+Future<UserProfile> userProfile(UserProfileRef ref, int id) {
+  return ref.read(friendsRepositoryProvider).fetchUserProfile(id);
+}
+
 /// Достаёт friendship_id заявки по userId из загруженных списков incoming/
 /// outgoing (порт useFriendshipIdLookup): бэк не отдаёт friendship_id в выдаче
 /// поиска, а для «Отменить»/«Принять» он нужен. Подписка на оба списка заодно

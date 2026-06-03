@@ -74,6 +74,45 @@ class PublicUser with _$PublicUser {
   }
 }
 
+/// Профиль чужого юзера из GET /api/users/{id} (UserPublicSerializer).
+/// Порт userProfileSchema из schemas.ts. Отличие от PublicUser — добавлены
+/// friends_count / checkins_count (в выдаче поиска их нет).
+/// Бэк отдаёт displayName через computed `public_name`; нормализуем в fromApi.
+@freezed
+class UserProfile with _$UserProfile {
+  const factory UserProfile({
+    required int id,
+    @JsonKey(name: 'display_name') @Default('') String displayName,
+    @JsonKey(name: 'avatar_url') @Default('') String avatarUrl,
+    @Default('') String bio,
+    @Default(0) int points,
+    @JsonKey(name: 'friends_count') @Default(0) int friendsCount,
+    @JsonKey(name: 'checkins_count') @Default(0) int checkinsCount,
+    UserStatus? status,
+    @JsonKey(name: 'preferred_vibes', unknownEnumValue: Vibe.calm)
+    @Default(<Vibe>[])
+    List<Vibe> preferredVibes,
+    // friendship_status — CharField без enum-чека; unknownEnumValue → none.
+    // 'self' означает «это я сам» → UI редиректит на /profile.
+    @JsonKey(name: 'friendship_status', unknownEnumValue: FriendshipStatus.none)
+    @Default(FriendshipStatus.none)
+    FriendshipStatus friendshipStatus,
+    @JsonKey(name: 'friendship_id') int? friendshipId,
+  }) = _UserProfile;
+
+  factory UserProfile.fromJson(Map<String, dynamic> json) =>
+      _$UserProfileFromJson(json);
+
+  /// public_name → display_name fallback (как transform в schemas.ts).
+  factory UserProfile.fromApi(Map<String, dynamic> json) {
+    return UserProfile.fromJson(<String, dynamic>{
+      ...json,
+      'display_name': json['display_name'] ?? json['public_name'] ?? '',
+      'avatar_url': json['avatar_url'] ?? '',
+    });
+  }
+}
+
 /// Единый Friendship для UI (списки друзей/заявок).
 /// status: 'pending' | 'accepted'; createdAt пустой для плоских друзей.
 @freezed
