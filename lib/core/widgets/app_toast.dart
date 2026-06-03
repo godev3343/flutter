@@ -24,12 +24,13 @@ void showSuccessToast(BuildContext context, String message) {
   );
 }
 
-void showInfoToast(BuildContext context, String message) {
+void showInfoToast(BuildContext context, String message, {String? description}) {
   toastification.show(
     context: context,
     type: ToastificationType.info,
     style: ToastificationStyle.fillColored,
     title: Text(message),
+    description: description == null ? null : Text(description),
     alignment: Alignment.topCenter,
     autoCloseDuration: const Duration(seconds: 4),
   );

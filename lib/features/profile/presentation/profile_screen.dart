@@ -13,7 +13,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/app_toast.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../checkins/application/my_checkins_controller.dart';
 import '../../checkins/presentation/my_checkins_list.dart';
@@ -116,7 +115,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     title: 'Go Premium',
                     subtitle: 'Подписка для пользователей',
                     glow: true,
-                    onTap: () => showSuccessToast(context, 'Скоро'),
+                    onTap: () => context.push('/profile/subscription'),
                   ),
                   const SizedBox(height: 12), // gap-3
                   _PremiumButton(
@@ -124,7 +123,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     title: 'Go for Business',
                     subtitle: 'Подписка для партнёров (B2B)',
                     secondary: true,
-                    onTap: () => showSuccessToast(context, 'Скоро'),
+                    onTap: () => context.push('/profile/partner'),
                   ),
 
                   const SizedBox(height: 24), // space-y-6

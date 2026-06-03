@@ -28,7 +28,9 @@ import '../../features/friends/presentation/user_profile_screen.dart';
 import '../../features/leaderboard/presentation/leaderboard_screen.dart';
 import '../../features/map/presentation/map_screen.dart';
 import '../../features/points/presentation/points_history_screen.dart';
+import '../../features/profile/presentation/partner_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/profile/presentation/subscription_screen.dart';
 import '../widgets/app_shell.dart';
 
 const _authRoutes = <String>{
@@ -119,6 +121,14 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/profile/points',
             builder: (_, _) => const PointsHistoryScreen(),
+          ),
+          GoRoute(
+            path: '/profile/partner',
+            builder: (_, _) => const PartnerScreen(),
+          ),
+          GoRoute(
+            path: '/profile/subscription',
+            builder: (_, _) => const SubscriptionScreen(),
           ),
           GoRoute(
             path: '/leaderboard',
