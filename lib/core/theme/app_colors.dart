@@ -24,6 +24,13 @@ abstract final class AppColors {
 
   static const Color destructive = Color(0xFFF4514F);
 
+  // Статусы геймификации (globals.css --color-status-*).
+  static const Color statusExplorer = Color(0xFF1AD1D1); // cyan, hue=195
+  static const Color statusInsider = Color(0xFFFFA86D); // amber-gold, hue=50
+
+  // rose-500 — заливка сердечка лайкнутого чек-ина (Tailwind fill-rose-500).
+  static const Color rose = Color(0xFFF43F5E);
+
   // Бордеры/инпуты — полупрозрачные
   static const Color border = Color(0x7345474E); // oklch(0.4 0.012 270 / .45)
 

@@ -11,6 +11,25 @@ import '../../../core/theme/app_colors.dart';
 part 'auth_models.freezed.dart';
 part 'auth_models.g.dart';
 
+/// Геймификационный статус юзера (apps/gamification UserStatusSerializer).
+/// Бэк отдаёт встроенным полем `status` в /api/users/me. `name` уже
+/// локализован (name_ru) — не переводим. Порт points/status-schema.ts.
+enum StatusCode { guest, explorer, navigator, insider, legend }
+
+@freezed
+class UserStatus with _$UserStatus {
+  const factory UserStatus({
+    @Default(StatusCode.guest)
+    @JsonKey(unknownEnumValue: StatusCode.guest)
+    StatusCode code,
+    @Default('') String name,
+    @Default(0) int threshold,
+  }) = _UserStatus;
+
+  factory UserStatus.fromJson(Map<String, dynamic> json) =>
+      _$UserStatusFromJson(json);
+}
+
 /// Пользователь из GET /api/users/me и ответа онбординга.
 @freezed
 class User with _$User {
@@ -31,6 +50,9 @@ class User with _$User {
     @Default(<Vibe>[])
     List<Vibe> preferredVibes,
     @JsonKey(name: 'ai_context') @Default('') String aiContext,
+    // status может прийти null (старый бэк/кеш) — UI деградирует через
+    // deriveStatusFromPoints (см. status_helpers.dart).
+    UserStatus? status,
   }) = _User;
 
   factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);

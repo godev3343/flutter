@@ -6,6 +6,34 @@ part of 'auth_models.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
+_$UserStatusImpl _$$UserStatusImplFromJson(Map<String, dynamic> json) =>
+    _$UserStatusImpl(
+      code:
+          $enumDecodeNullable(
+            _$StatusCodeEnumMap,
+            json['code'],
+            unknownValue: StatusCode.guest,
+          ) ??
+          StatusCode.guest,
+      name: json['name'] as String? ?? '',
+      threshold: (json['threshold'] as num?)?.toInt() ?? 0,
+    );
+
+Map<String, dynamic> _$$UserStatusImplToJson(_$UserStatusImpl instance) =>
+    <String, dynamic>{
+      'code': _$StatusCodeEnumMap[instance.code]!,
+      'name': instance.name,
+      'threshold': instance.threshold,
+    };
+
+const _$StatusCodeEnumMap = {
+  StatusCode.guest: 'guest',
+  StatusCode.explorer: 'explorer',
+  StatusCode.navigator: 'navigator',
+  StatusCode.insider: 'insider',
+  StatusCode.legend: 'legend',
+};
+
 _$UserImpl _$$UserImplFromJson(Map<String, dynamic> json) => _$UserImpl(
   id: (json['id'] as num).toInt(),
   email: json['email'] as String,
@@ -25,6 +53,9 @@ _$UserImpl _$$UserImplFromJson(Map<String, dynamic> json) => _$UserImpl(
           .toList() ??
       const <Vibe>[],
   aiContext: json['ai_context'] as String? ?? '',
+  status: json['status'] == null
+      ? null
+      : UserStatus.fromJson(json['status'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$$UserImplToJson(_$UserImpl instance) =>
@@ -45,6 +76,7 @@ Map<String, dynamic> _$$UserImplToJson(_$UserImpl instance) =>
           .map((e) => _$VibeEnumMap[e]!)
           .toList(),
       'ai_context': instance.aiContext,
+      'status': instance.status,
     };
 
 const _$VibeEnumMap = {
