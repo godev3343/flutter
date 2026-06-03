@@ -26,3 +26,13 @@ UserStatus deriveStatusFromPoints(int points) {
   }
   return _statusTable.last; // guest
 }
+
+/// Следующий по возрастанию порога статус (для UI «до следующего N поинтов»).
+/// Для legend (максимум) → null. Порт getNextStatus из status-schema.ts:
+/// _statusTable отсортирован по убыванию threshold → «следующий» это предыдущий
+/// элемент.
+UserStatus? getNextStatus(StatusCode current) {
+  final idx = _statusTable.indexWhere((s) => s.code == current);
+  if (idx <= 0) return null; // не найден или legend (idx 0)
+  return _statusTable[idx - 1];
+}
