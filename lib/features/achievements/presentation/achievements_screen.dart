@@ -29,73 +29,87 @@ class AchievementsScreen extends ConsumerWidget {
 
     // Для подзаголовка: счётчики берём из загруженных данных (как в page.tsx,
     // где unlockedCount/totalCount = 0 пока data undefined).
-    final data = asyncAchievements.valueOrNull ?? const <AchievementWithStatus>[];
-    final unlockedCount =
-        data.where((a) => a.unlockedAt != null).length;
+    final data =
+        asyncAchievements.valueOrNull ?? const <AchievementWithStatus>[];
+    final unlockedCount = data.where((a) => a.unlockedAt != null).length;
     final totalCount = data.length;
 
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: ListView(
-          // max-w-2xl space-y-6 p-4 (БЕЗ pb-28)
-          padding: const EdgeInsets.all(16), // p-4
-          children: [
-            // ← Назад в профиль (text-sm text-muted-foreground)
-            GestureDetector(
-              onTap: () => context.go('/profile'),
-              behavior: HitTestBehavior.opaque,
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(LucideIcons.arrowLeft, size: 16, color: AppColors.textDim),
-                  SizedBox(width: 4), // gap-1
-                  Text(
-                    'Назад в профиль',
-                    style: TextStyle(fontSize: 14, color: AppColors.textDim),
+        // max-w-2xl mx-auto — на планшете не растягиваем.
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 672), // max-w-2xl
+            child: ListView(
+              // space-y-6 p-4 (БЕЗ pb-28)
+              padding: const EdgeInsets.all(16), // p-4
+              children: [
+                // ← Назад в профиль (text-sm text-muted-foreground)
+                GestureDetector(
+                  onTap: () => context.go('/profile'),
+                  behavior: HitTestBehavior.opaque,
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        LucideIcons.arrowLeft,
+                        size: 16,
+                        color: AppColors.textDim,
+                      ),
+                      SizedBox(width: 4), // gap-1
+                      Text(
+                        'Назад в профиль',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColors.textDim,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
+                ),
 
-            const SizedBox(height: 24), // space-y-6
+                const SizedBox(height: 24), // space-y-6
+                // Шапка
+                const Text(
+                  'Достижения',
+                  style: TextStyle(
+                    fontSize: 30, // text-3xl
+                    fontWeight: FontWeight.w700, // font-bold
+                    height: 1.05, // leading-[1.05]
+                  ),
+                ),
+                const SizedBox(height: 4), // mt-1
+                Text(
+                  totalCount > 0
+                      ? 'Получено $unlockedCount из $totalCount — бейджи не сгорают между сезонами'
+                      : 'Бейджи за активность',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: AppColors.textDim,
+                  ),
+                ),
 
-            // Шапка
-            const Text(
-              'Достижения',
-              style: TextStyle(
-                fontSize: 30, // text-3xl
-                fontWeight: FontWeight.w700, // font-bold
-                height: 1.05, // leading-[1.05]
-              ),
+                const SizedBox(height: 24), // space-y-6
+                // Грид (на мобайле 1 колонка, gap-3)
+                asyncAchievements.when(
+                  loading: () => const _AchievementsSkeleton(),
+                  error: (error, _) => _AchievementsError(
+                    message: error.toString(),
+                    onRetry: () => ref.invalidate(achievementsProvider),
+                  ),
+                  data: (items) => Column(
+                    children: [
+                      for (var i = 0; i < items.length; i++) ...[
+                        if (i > 0) const SizedBox(height: 12), // gap-3
+                        AchievementCard(item: items[i]),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 4), // mt-1
-            Text(
-              totalCount > 0
-                  ? 'Получено $unlockedCount из $totalCount — бейджи не сгорают между сезонами'
-                  : 'Бейджи за активность',
-              style: const TextStyle(fontSize: 14, color: AppColors.textDim),
-            ),
-
-            const SizedBox(height: 24), // space-y-6
-
-            // Грид (на мобайле 1 колонка, gap-3)
-            asyncAchievements.when(
-              loading: () => const _AchievementsSkeleton(),
-              error: (error, _) => _AchievementsError(
-                message: error.toString(),
-                onRetry: () => ref.invalidate(achievementsProvider),
-              ),
-              data: (items) => Column(
-                children: [
-                  for (var i = 0; i < items.length; i++) ...[
-                    if (i > 0) const SizedBox(height: 12), // gap-3
-                    AchievementCard(item: items[i]),
-                  ],
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

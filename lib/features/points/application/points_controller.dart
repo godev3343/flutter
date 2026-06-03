@@ -11,6 +11,10 @@ import '../data/points_repository.dart';
 
 part 'points_controller.g.dart';
 
+/// Sentinel для copyWith: отличает «не передано» от явного null (иначе
+/// `?? this.x` не зануляет nullable-поле — латентный footgun).
+const Object _noChange = Object();
+
 /// Накопленное состояние истории поинтов.
 class PointsHistoryState {
   const PointsHistoryState({
@@ -31,13 +35,15 @@ class PointsHistoryState {
 
   PointsHistoryState copyWith({
     List<PointsTransaction>? items,
-    String? nextCursor,
+    Object? nextCursor = _noChange,
     bool? isLoadingMore,
     bool? hasLoadMoreError,
   }) {
     return PointsHistoryState(
       items: items ?? this.items,
-      nextCursor: nextCursor ?? this.nextCursor,
+      nextCursor: identical(nextCursor, _noChange)
+          ? this.nextCursor
+          : nextCursor as String?,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       hasLoadMoreError: hasLoadMoreError ?? this.hasLoadMoreError,
     );

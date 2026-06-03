@@ -114,7 +114,11 @@ class _Header extends StatelessWidget {
         const SizedBox(width: 16), // gap-4
         // me грузится → Skeleton h-7 w-16 rounded-full; иначе PointsBadge.
         if (auth is AuthAuthenticated)
-          PointsBadge(points: auth.user.points, animateChange: true)
+          PointsBadge(
+            points: auth.user.points,
+            variant: PointsBadgeVariant.gradient, // web: variant="gradient"
+            animateChange: true,
+          )
         else
           const _BadgeSkeleton(),
       ],
@@ -279,6 +283,8 @@ class _List extends StatelessWidget {
 }
 
 /// «Загрузить ещё» (outline w-full), disabled + «Загрузка…» при isLoadingMore.
+/// При ошибке догрузки — текст ошибки + «Повторить» (retryLoadMore), иначе
+/// кнопка «залипает» (loadMore рано выходит при hasLoadMoreError).
 class _LoadMoreButton extends StatelessWidget {
   const _LoadMoreButton({required this.state, required this.ref});
   final PointsHistoryState state;
@@ -287,14 +293,35 @@ class _LoadMoreButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loading = state.isLoadingMore;
-    return SizedBox(
-      width: double.infinity, // w-full
-      child: OutlinedButton(
-        onPressed: loading
-            ? null
-            : () => ref.read(pointsHistoryProvider.notifier).loadMore(),
-        child: Text(loading ? 'Загрузка…' : 'Загрузить ещё'),
-      ),
+    final hasError = state.hasLoadMoreError;
+    final notifier = ref.read(pointsHistoryProvider.notifier);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (hasError) ...[
+          const Text(
+            'Не удалось загрузить.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12, color: AppColors.destructive),
+          ),
+          const SizedBox(height: 8),
+        ],
+        SizedBox(
+          width: double.infinity, // w-full
+          child: OutlinedButton(
+            onPressed: loading
+                ? null
+                : () => hasError ? notifier.retryLoadMore() : notifier.loadMore(),
+            child: Text(
+              loading
+                  ? 'Загрузка…'
+                  : hasError
+                      ? 'Повторить'
+                      : 'Загрузить ещё',
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -1,13 +1,18 @@
 // lib/core/widgets/brand/points_badge.dart
 //
 // Порт ../frontend/src/components/brand/points-badge.tsx.
-// Пилюля h-7 px-3 (md): bg-primary/15, text-primary, Sparkles size-3.5.
+// Пилюля h-7 px-3 (md): Sparkles size-3.5.
+//   soft (default): bg-primary/15, text-primary.
+//   gradient: bg-primary, text-primary-foreground, shadow-glow-accent-center.
 // animateChange — короткий scale-pulse при росте поинтов (как в вебе).
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
+
+/// Вариант пилюли (web-проп `variant`, default "soft").
+enum PointsBadgeVariant { soft, gradient }
 
 String _formatPoints(int n) {
   if (n >= 1000) {
@@ -21,10 +26,12 @@ class PointsBadge extends StatefulWidget {
   const PointsBadge({
     super.key,
     required this.points,
+    this.variant = PointsBadgeVariant.soft,
     this.animateChange = false,
   });
 
   final int points;
+  final PointsBadgeVariant variant;
   final bool animateChange;
 
   @override
@@ -66,22 +73,37 @@ class _PointsBadgeState extends State<PointsBadge>
 
   @override
   Widget build(BuildContext context) {
+    final isGradient = widget.variant == PointsBadgeVariant.gradient;
+    // gradient: bg-primary, text-primary-foreground, shadow-glow-accent-center
+    // (box-shadow 0 0 40px primary/0.45). soft: bg-primary/15, text-primary.
+    final fg = isGradient ? AppColors.primaryForeground : AppColors.primary;
+
     final badge = Container(
       height: 28, // h-7
       padding: const EdgeInsets.symmetric(horizontal: 12), // px-3
       decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.15), // bg-primary/15
+        color: isGradient
+            ? AppColors.primary
+            : AppColors.primary.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(AppRadius.full),
+        boxShadow: isGradient
+            ? [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.45),
+                  blurRadius: 40,
+                ),
+              ]
+            : null,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(LucideIcons.sparkles, size: 14, color: AppColors.primary),
+          Icon(LucideIcons.sparkles, size: 14, color: fg),
           const SizedBox(width: 6), // gap-1.5
           Text(
             _formatPoints(widget.points),
-            style: const TextStyle(
-              color: AppColors.primary,
+            style: TextStyle(
+              color: fg,
               fontWeight: FontWeight.w600,
               fontSize: 14,
             ),

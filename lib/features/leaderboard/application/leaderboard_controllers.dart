@@ -6,10 +6,15 @@
 // в стейте; hasMore/offset берём из next-URL (LimitOffsetPagination).
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../auth/application/auth_controller.dart';
 import '../data/leaderboard_models.dart';
 import '../data/leaderboard_repository.dart';
 
 part 'leaderboard_controllers.g.dart';
+
+/// Sentinel для copyWith: отличает «не передано» от явного null (иначе
+/// `?? this.x` не даёт занулить nullable-поле — латентный footgun).
+const Object _noChange = Object();
 
 /// Накопленное состояние рейтинга.
 class LeaderboardState {
@@ -33,14 +38,15 @@ class LeaderboardState {
 
   LeaderboardState copyWith({
     List<LeaderboardRow>? items,
-    int? nextOffset,
+    Object? nextOffset = _noChange,
     int? count,
     bool? isLoadingMore,
     bool? hasLoadMoreError,
   }) {
     return LeaderboardState(
       items: items ?? this.items,
-      nextOffset: nextOffset ?? this.nextOffset,
+      nextOffset:
+          identical(nextOffset, _noChange) ? this.nextOffset : nextOffset as int?,
       count: count ?? this.count,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       hasLoadMoreError: hasLoadMoreError ?? this.hasLoadMoreError,
@@ -52,6 +58,14 @@ class LeaderboardState {
 class Leaderboard extends _$Leaderboard {
   @override
   Future<LeaderboardState> build(bool friends) async {
+    // friends-рейтинг приватный — гейтим по auth в провайдере (≈ enabled:
+    // Boolean(accessToken) в useFriendsLeaderboard), не полагаясь на router-guard.
+    if (friends) {
+      final auth = ref.watch(authControllerProvider);
+      if (auth is! AuthAuthenticated) {
+        return const LeaderboardState(items: [], nextOffset: null);
+      }
+    }
     final page = await ref
         .watch(leaderboardRepositoryProvider)
         .fetchLeaderboard(friends: friends);

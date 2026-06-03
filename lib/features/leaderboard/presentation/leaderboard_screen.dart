@@ -44,22 +44,32 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
             ref.invalidate(leaderboardProvider(_friends));
             await ref.read(leaderboardProvider(_friends).future);
           },
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            // container max-w-2xl mx-auto p-4 pb-28 (112px под таб-бар).
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 112),
-            children: [
-              const _BackLink(),
-              const SizedBox(height: 24), // space-y-6
-              const _Header(),
-              const SizedBox(height: 24), // space-y-6
-              _Tabs(
-                friends: _friends,
-                onChanged: (v) => setState(() => _friends = v),
+          // container max-w-2xl mx-auto — на планшете не растягиваем.
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 672), // max-w-2xl
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(
+                  16,
+                  16,
+                  16,
+                  112,
+                ), // p-4 pb-28
+                children: [
+                  const _BackLink(),
+                  const SizedBox(height: 24), // space-y-6
+                  const _Header(),
+                  const SizedBox(height: 24), // space-y-6
+                  _Tabs(
+                    friends: _friends,
+                    onChanged: (v) => setState(() => _friends = v),
+                  ),
+                  const SizedBox(height: 24), // space-y-6
+                  _Body(state: state, friends: _friends, meId: meId),
+                ],
               ),
-              const SizedBox(height: 24), // space-y-6
-              _Body(state: state, friends: _friends, meId: meId),
-            ],
+            ),
           ),
         ),
       ),
@@ -236,6 +246,7 @@ class _Body extends ConsumerWidget {
               _LoadMoreButton(
                 friends: friends,
                 isLoadingMore: data.isLoadingMore,
+                hasLoadMoreError: data.hasLoadMoreError,
               ),
             ],
           ],
@@ -269,34 +280,69 @@ class _Skeletons extends StatelessWidget {
 }
 
 /// «Показать ещё» — secondary, w-full. disabled + «Загрузка…» при isLoadingMore.
+/// При ошибке догрузки — текст ошибки + «Повторить» (retryLoadMore), иначе
+/// кнопка «залипает» (loadMore рано выходит при hasLoadMoreError).
 class _LoadMoreButton extends ConsumerWidget {
-  const _LoadMoreButton({required this.friends, required this.isLoadingMore});
+  const _LoadMoreButton({
+    required this.friends,
+    required this.isLoadingMore,
+    required this.hasLoadMoreError,
+  });
 
   final bool friends;
   final bool isLoadingMore;
+  final bool hasLoadMoreError;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return SizedBox(
-      width: double.infinity,
-      child: FilledButton(
-        onPressed: isLoadingMore
-            ? null
-            : () => ref.read(leaderboardProvider(friends).notifier).loadMore(),
-        style: FilledButton.styleFrom(
-          backgroundColor: AppColors.secondary, // variant="secondary"
-          foregroundColor: AppColors.secondaryForeground,
-          disabledBackgroundColor: AppColors.secondary.withValues(alpha: 0.6),
-          disabledForegroundColor:
-              AppColors.secondaryForeground.withValues(alpha: 0.6),
-          minimumSize: const Size.fromHeight(40),
-          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
+    final notifier = ref.read(leaderboardProvider(friends).notifier);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (hasLoadMoreError) ...[
+          const Text(
+            'Не удалось загрузить.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12, color: AppColors.destructive),
+          ),
+          const SizedBox(height: 8),
+        ],
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            onPressed: isLoadingMore
+                ? null
+                : () => hasLoadMoreError
+                      ? notifier.retryLoadMore()
+                      : notifier.loadMore(),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.secondary, // variant="secondary"
+              foregroundColor: AppColors.secondaryForeground,
+              disabledBackgroundColor: AppColors.secondary.withValues(
+                alpha: 0.6,
+              ),
+              disabledForegroundColor: AppColors.secondaryForeground.withValues(
+                alpha: 0.6,
+              ),
+              minimumSize: const Size.fromHeight(40),
+              textStyle: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+            ),
+            child: Text(
+              isLoadingMore
+                  ? 'Загрузка…'
+                  : hasLoadMoreError
+                  ? 'Повторить'
+                  : 'Показать ещё',
+            ),
           ),
         ),
-        child: Text(isLoadingMore ? 'Загрузка…' : 'Показать ещё'),
-      ),
+      ],
     );
   }
 }
