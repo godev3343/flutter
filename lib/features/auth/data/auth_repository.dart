@@ -7,6 +7,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
+import '../../../core/theme/app_colors.dart';
 import 'auth_models.dart';
 
 class AuthRepository {
@@ -71,6 +72,27 @@ class AuthRepository {
       data: {'display_name': displayName, 'bio': bio, 'consent': consent},
     );
     return User.fromJson(res.data!);
+  }
+
+  /// Сохраняет AI-предпочтения (step 2 онбординга / редактор профиля).
+  /// Порт updatePreferences из ../frontend/src/features/auth/api.ts:
+  ///   PUT /api/users/me/preferences  body { preferred_vibes: string[], ai_context }
+  /// Эндпоинт отдаёт МИНИМАЛЬНЫЙ shape ({preferred_vibes, ai_context}) — как и
+  /// на вебе, поэтому за полным юзером сразу идём в fetchMe().
+  /// [preferredVibes] сериализуем по имени enum (calm/active/...), что совпадает
+  /// с VIBE_TAGS на бэке/фронте.
+  Future<User> updatePreferences({
+    required List<Vibe> preferredVibes,
+    required String aiContext,
+  }) async {
+    await _dio.put<Map<String, dynamic>>(
+      '/api/users/me/preferences',
+      data: {
+        'preferred_vibes': preferredVibes.map((v) => v.name).toList(),
+        'ai_context': aiContext,
+      },
+    );
+    return fetchMe();
   }
 
   Future<void> requestEmailVerification(String email) =>
