@@ -1,0 +1,70 @@
+name: go_app
+description: "Go — городская соц-карта Астаны (Flutter-порт Next.js)."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+  # State (Riverpod 2 + codegen)
+  flutter_riverpod: ^2.6.1
+  riverpod_annotation: ^2.6.1
+
+  # Network
+  dio: ^5.7.0
+
+  # Models (freezed + json)
+  freezed_annotation: ^2.4.4
+  json_annotation: ^4.9.0
+
+  # Routing
+  go_router: ^14.6.2
+
+  # Storage
+  flutter_secure_storage: ^9.2.4
+
+  # Auth
+  google_sign_in: ^6.2.2
+
+  # Map
+  flutter_map: ^7.0.2
+  vector_map_tiles: ^8.0.0
+  latlong2: ^0.9.1
+
+  # UI
+  lucide_icons_flutter: ^3.0.4
+  toastification: ^2.3.0
+
+  # Analytics
+  posthog_flutter: ^4.10.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+  # Codegen
+  build_runner: ^2.4.13
+  freezed: ^2.5.7
+  json_serializable: ^6.9.0
+  riverpod_generator: ^2.6.3
+
+flutter:
+  uses-material-design: true
+
+  fonts:
+    - family: Geist
+      fonts:
+        - asset: assets/fonts/Geist-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Geist-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Geist-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Geist-Bold.ttf
+          weight: 700
