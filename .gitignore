@@ -1,6 +1,9 @@
 # FVM Version Cache
 .fvm/
 
+# Claude Code
+CLAUDE.md
+
 # Miscellaneous
 *.class
 *.log
