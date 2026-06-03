@@ -3,7 +3,7 @@
 // Профиль чужого юзера /users/:id. Порт ../frontend/src/app/(app)/users/[id]/
 // {page,loading,error}.tsx.
 //   id парсится int.tryParse → если null, экран «Некорректный ID» без запросов;
-//   loading → skeleton h-48 rounded-2xl (как loading.tsx, упрощённо до page.tsx);
+//   loading → skeleton по составу loading.tsx (h-48 + h-10 + 2×h-24);
 //   error → заголовок + пояснение + «Повторить»/«К друзьям» (error.tsx, без Sentry);
 //   friendship_status == self → редирект на /profile (replace), пустой экран;
 //   данные → ProfileHeader + секция вайбов (VibeMatchRing + VibeBadge'ы).
@@ -178,7 +178,8 @@ class _VibesSection extends StatelessWidget {
   }
 }
 
-/// `.text-mono-label`: mono, uppercase, ls .08em, text-xs, textMute.
+/// `.text-mono-label`: mono, uppercase, ls .08em, textMute. В users/[id] класс
+/// БЕЗ text-xs → наследует базовый ~16px (ls .08em @16 = 1.28), а не 12px.
 class _MonoLabel extends StatelessWidget {
   const _MonoLabel(this.text);
 
@@ -190,8 +191,8 @@ class _MonoLabel extends StatelessWidget {
       text.toUpperCase(),
       style: const TextStyle(
         fontFamily: 'monospace',
-        fontSize: 12, // text-xs
-        letterSpacing: 0.96, // .08em @ 12px
+        fontSize: 16, // наследует базовый размер (web .text-mono-label без text-xs)
+        letterSpacing: 1.28, // .08em @ 16px
         color: AppColors.textMute,
       ),
     );
@@ -268,18 +269,34 @@ class _RingPainter extends CustomPainter {
   bool shouldRepaint(_RingPainter old) => old.value != value;
 }
 
-/// loading.tsx: skeleton h-48 w-full rounded-2xl (как page.tsx isPending).
+/// loading.tsx: space-y-6 → h-48 rounded-2xl + h-10 w-40 rounded-lg +
+/// space-y-3(2× h-24 rounded-xl). Повторяем полный состав.
 class _ProfileSkeleton extends StatelessWidget {
   const _ProfileSkeleton();
 
+  Widget _box(double height, {double? width, required double radius}) =>
+      Container(
+        height: height,
+        width: width,
+        decoration: BoxDecoration(
+          color: AppColors.surfaceHi,
+          borderRadius: BorderRadius.circular(radius),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 192, // h-48
-      decoration: BoxDecoration(
-        color: AppColors.surfaceHi,
-        borderRadius: BorderRadius.circular(AppRadius.xl2), // rounded-2xl
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _box(192, radius: AppRadius.xl2), // h-48 rounded-2xl
+        const SizedBox(height: 24), // space-y-6
+        _box(40, width: 160, radius: AppRadius.lg), // h-10 w-40 rounded-lg
+        const SizedBox(height: 24), // space-y-6
+        _box(96, radius: AppRadius.xl), // h-24 rounded-xl
+        const SizedBox(height: 12), // space-y-3
+        _box(96, radius: AppRadius.xl), // h-24 rounded-xl
+      ],
     );
   }
 }
@@ -293,7 +310,7 @@ class _ProfileError extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 48),
+      padding: const EdgeInsets.symmetric(vertical: 64), // web py-16
       child: Column(
         children: [
           const Text(
@@ -319,7 +336,7 @@ class _ProfileError extends ConsumerWidget {
               OutlinedButton(
                 onPressed: () => ref.invalidate(userProfileProvider(id)),
                 style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, 44),
+                  minimumSize: const Size(0, 48),
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                 ),
                 child: const Text('Повторить'),
@@ -328,7 +345,7 @@ class _ProfileError extends ConsumerWidget {
               FilledButton(
                 onPressed: () => context.go('/friends'),
                 style: FilledButton.styleFrom(
-                  minimumSize: const Size(0, 44),
+                  minimumSize: const Size(0, 48),
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                 ),
                 child: const Text('К друзьям'),
