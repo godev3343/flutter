@@ -19,6 +19,7 @@ import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/reset_password_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/auth/presentation/verify_email_screen.dart';
+import '../../features/events/presentation/event_detail_screen.dart';
 import '../../features/events/presentation/events_screen.dart';
 import '../../features/feed/presentation/feed_screen.dart';
 import '../../features/friends/presentation/friends_screen.dart';
@@ -95,6 +96,11 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/', builder: (_, _) => const MapScreen()),
           GoRoute(path: '/feed', builder: (_, _) => const FeedScreen()),
           GoRoute(path: '/events', builder: (_, _) => const EventsScreen()),
+          GoRoute(
+            path: '/events/:id',
+            builder: (_, state) =>
+                EventDetailScreen(id: state.pathParameters['id']!),
+          ),
           GoRoute(path: '/friends', builder: (_, _) => const FriendsScreen()),
           GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
         ],
