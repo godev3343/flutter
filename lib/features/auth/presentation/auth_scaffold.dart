@@ -11,20 +11,32 @@ class AuthScaffold extends StatelessWidget {
     required this.title,
     required this.child,
     this.subtitle,
+    this.subtitleWidget,
     this.showBack = false,
+    this.centerHeader = false,
   });
 
   final String title;
   final String? subtitle;
+
+  /// Кастомный подзаголовок (например, с акцентом на email). Имеет приоритет
+  /// над [subtitle]. Используется на verify-email (Text.rich с email-акцентом).
+  final Widget? subtitleWidget;
   final Widget child;
   final bool showBack;
 
+  /// Выравнивание заголовка/подписи по центру (web: text-center).
+  final bool centerHeader;
+
   @override
   Widget build(BuildContext context) {
+    final headerAlign =
+        centerHeader ? CrossAxisAlignment.center : CrossAxisAlignment.stretch;
+    final textAlign = centerHeader ? TextAlign.center : TextAlign.start;
+
     return Scaffold(
-      appBar: showBack
-          ? AppBar(backgroundColor: Colors.transparent)
-          : null,
+      appBar:
+          showBack ? AppBar(backgroundColor: Colors.transparent) : null,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -34,20 +46,30 @@ class AuthScaffold extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  Column(
+                    crossAxisAlignment: headerAlign,
+                    children: [
+                      Text(
+                        title,
+                        textAlign: textAlign,
+                        style: const TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      if (subtitleWidget != null) ...[
+                        const SizedBox(height: 6),
+                        subtitleWidget!,
+                      ] else if (subtitle != null) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          subtitle!,
+                          textAlign: textAlign,
+                          style: const TextStyle(color: AppColors.textMute),
+                        ),
+                      ],
+                    ],
                   ),
-                  if (subtitle != null) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      subtitle!,
-                      style: const TextStyle(color: AppColors.textMute),
-                    ),
-                  ],
                   const SizedBox(height: 28),
                   child,
                 ],
