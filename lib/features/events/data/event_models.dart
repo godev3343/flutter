@@ -125,9 +125,18 @@ class EventMarker with _$EventMarker {
     @Default(<Vibe>[]) List<Vibe> vibes,
     String? price,
     @Default(AttendeesCount()) AttendeesCount attendeesCount,
+    // Координаты для маркера на карте (бэк отдаёт `location` в списке).
+    double? lat,
+    double? lng,
   }) = _EventMarker;
 
+  /// Есть ли валидные координаты для отрисовки на карте (не 0,0).
+  const EventMarker._();
+  bool get hasLocation =>
+      lat != null && lng != null && !(lat == 0 && lng == 0);
+
   factory EventMarker.fromJson(Map<String, dynamic> json) {
+    final loc = json['location'] as Map<String, dynamic>?;
     return EventMarker(
       id: json['id']?.toString() ?? '',
       title: (json['title'] ?? '') as String,
@@ -142,6 +151,8 @@ class EventMarker with _$EventMarker {
       attendeesCount: json.containsKey('attendees_count')
           ? AttendeesCount.fromJson(json['attendees_count'])
           : const AttendeesCount(),
+      lat: (loc?['lat'] as num?)?.toDouble(),
+      lng: (loc?['lng'] as num?)?.toDouble(),
     );
   }
 }

@@ -44,6 +44,23 @@ class EventsRepository {
     return EventsPage.fromJson(res.data!);
   }
 
+  /// События в видимой области карты (≈ useEvents(bbox, vibes) из веба).
+  /// `bbox` — CSV lng_min,lat_min,lng_max,lat_max; `vibes` — slug'и (CSV append).
+  /// Возвращает только маркеры (results); пагинацию на карте не листаем.
+  Future<List<EventMarker>> fetchEventsByBbox({
+    required String bbox,
+    List<String> vibes = const [],
+  }) async {
+    final res = await _dio.get<Map<String, dynamic>>(
+      '/api/events/',
+      queryParameters: {
+        'bbox': bbox,
+        if (vibes.isNotEmpty) 'vibes': vibes,
+      },
+    );
+    return EventsPage.fromJson(res.data!).results;
+  }
+
   Future<EventDetail> fetchEventDetail(String id) async {
     final res = await _dio.get<Map<String, dynamic>>('/api/events/$id/');
     return EventDetail.fromJson(res.data!);

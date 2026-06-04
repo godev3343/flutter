@@ -11,6 +11,7 @@
 // Инфинит-догрузка активной вкладки по скроллу (rootMargin 200px).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -118,18 +119,31 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
   }
 }
 
+/// Заголовок «Друзья» + ghost-кнопка перехода к сообщениям (MessageCircle).
 class _Heading extends StatelessWidget {
   const _Heading();
 
   @override
-  Widget build(BuildContext context) => const Text(
-        'Друзья',
-        style: TextStyle(
-          fontSize: 30, // text-3xl
-          fontWeight: FontWeight.bold,
-          height: 1.05, // leading-[1.05]
-          color: AppColors.foreground,
-        ),
+  Widget build(BuildContext context) => Row(
+        children: [
+          const Expanded(
+            child: Text(
+              'Друзья',
+              style: TextStyle(
+                fontSize: 30, // text-3xl
+                fontWeight: FontWeight.bold,
+                height: 1.05, // leading-[1.05]
+                color: AppColors.foreground,
+              ),
+            ),
+          ),
+          IconButton(
+            onPressed: () => context.push('/chats'),
+            icon: const Icon(LucideIcons.messageCircle, size: 24),
+            color: AppColors.foreground,
+            tooltip: 'Сообщения',
+          ),
+        ],
       );
 }
 

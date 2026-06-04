@@ -13,6 +13,7 @@
 // тапа и параллельные лайки других пользователей).
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../map/application/place_detail_controller.dart';
 import '../data/review_models.dart';
 import '../data/reviews_repository.dart';
 
@@ -164,7 +165,8 @@ class ReviewsActions extends _$ReviewsActions {
       photoKey: photoKey,
     );
     ref.invalidate(placeReviewsProvider(placeId));
-    // TODO(map): invalidate place rating (mapKeys.place(placeId)) — нет map-провайдера.
+    // Рейтинг места в карточке (PlaceDetail) пересчитывается на бэке — рефетчим.
+    ref.invalidate(placeDetailProvider(placeId.toString()));
     return review;
   }
 
@@ -181,7 +183,7 @@ class ReviewsActions extends _$ReviewsActions {
   Future<void> delete(String reviewId) async {
     await _repo.deleteReview(reviewId);
     ref.invalidate(placeReviewsProvider(placeId));
-    // TODO(map): invalidate place rating (mapKeys.place(placeId)) — нет map-провайдера.
+    ref.invalidate(placeDetailProvider(placeId.toString()));
   }
 
   /// Оптимистичный лайк/анлайк (порт use-like-review).

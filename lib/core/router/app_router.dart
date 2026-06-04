@@ -20,6 +20,8 @@ import '../../features/auth/presentation/reset_password_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/auth/presentation/verify_email_screen.dart';
 import '../../features/achievements/presentation/achievements_screen.dart';
+import '../../features/chat/presentation/chat_screen.dart';
+import '../../features/chat/presentation/chats_screen.dart';
 import '../../features/events/presentation/event_detail_screen.dart';
 import '../../features/events/presentation/events_screen.dart';
 import '../../features/feed/presentation/feed_screen.dart';
@@ -96,6 +98,13 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
+      // Чаты — полноэкранные (вне таб-шелла, как мессенджер): список и тред.
+      GoRoute(path: '/chats', builder: (_, _) => const ChatsScreen()),
+      GoRoute(
+        path: '/chats/:id',
+        builder: (_, state) =>
+            ChatScreen(conversationId: state.pathParameters['id']!),
+      ),
       ShellRoute(
         builder: (_, _, child) => AppShell(child: child),
         routes: [

@@ -1,4 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Карта (тайлы MapLibre) и API. В debug INTERNET добавляет Flutter-tool,
+         но release-сборке он нужен явно. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Геолокация для чек-ина «вы в радиусе 100 м» (geolocator). -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <application
         android:label="go_app"
         android:name="${applicationName}"

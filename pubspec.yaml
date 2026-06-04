@@ -35,6 +35,9 @@ dependencies:
   maplibre_gl: ^0.26.0
   latlong2: ^0.9.1
 
+  # Геолокация для чек-ина «вы в радиусе 100 м» (порт navigator.geolocation).
+  geolocator: ^13.0.2
+
   # UI
   lucide_icons_flutter: ^3.0.4
   toastification: ^2.3.0

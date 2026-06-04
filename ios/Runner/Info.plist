@@ -70,5 +70,7 @@
 	<string>Доступ к галерее нужен, чтобы выбрать фото профиля или к отзыву.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Доступ к камере нужен, чтобы сделать фото для профиля или отзыва.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Геопозиция нужна, чтобы подтвердить чек-ин: вы должны быть в радиусе 100 м от места.</string>
 </dict>
 </plist>

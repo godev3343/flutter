@@ -164,7 +164,7 @@ class _PlaceReviewsProviderElement
   int get placeId => (origin as PlaceReviewsProvider).placeId;
 }
 
-String _$reviewsActionsHash() => r'8a56e4d5973a54868cfb755e8490944dc34ca514';
+String _$reviewsActionsHash() => r'9c731c2ddb103a2189a784f869d4352e4dbd6a8d';
 
 abstract class _$ReviewsActions extends BuildlessAutoDisposeNotifier<void> {
   late final int placeId;

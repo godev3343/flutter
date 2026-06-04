@@ -6,7 +6,7 @@ part of 'leaderboard_controllers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$leaderboardHash() => r'a0597cfdcb5ae8178118c2ab4583b88ec5c44fd6';
+String _$leaderboardHash() => r'1582499050821a07163e91ac8156491f3f44a525';
 
 /// Copied from Dart SDK
 class _SystemHash {

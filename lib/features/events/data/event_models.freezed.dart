@@ -691,7 +691,10 @@ mixin _$EventMarker {
   EventPlace? get place => throw _privateConstructorUsedError;
   List<Vibe> get vibes => throw _privateConstructorUsedError;
   String? get price => throw _privateConstructorUsedError;
-  AttendeesCount get attendeesCount => throw _privateConstructorUsedError;
+  AttendeesCount get attendeesCount =>
+      throw _privateConstructorUsedError; // Координаты для маркера на карте (бэк отдаёт `location` в списке).
+  double? get lat => throw _privateConstructorUsedError;
+  double? get lng => throw _privateConstructorUsedError;
 
   /// Create a copy of EventMarker
   /// with the given fields replaced by the non-null parameter values.
@@ -717,6 +720,8 @@ abstract class $EventMarkerCopyWith<$Res> {
     List<Vibe> vibes,
     String? price,
     AttendeesCount attendeesCount,
+    double? lat,
+    double? lng,
   });
 
   $EventPlaceCopyWith<$Res>? get place;
@@ -747,6 +752,8 @@ class _$EventMarkerCopyWithImpl<$Res, $Val extends EventMarker>
     Object? vibes = null,
     Object? price = freezed,
     Object? attendeesCount = null,
+    Object? lat = freezed,
+    Object? lng = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -786,6 +793,14 @@ class _$EventMarkerCopyWithImpl<$Res, $Val extends EventMarker>
                 ? _value.attendeesCount
                 : attendeesCount // ignore: cast_nullable_to_non_nullable
                       as AttendeesCount,
+            lat: freezed == lat
+                ? _value.lat
+                : lat // ignore: cast_nullable_to_non_nullable
+                      as double?,
+            lng: freezed == lng
+                ? _value.lng
+                : lng // ignore: cast_nullable_to_non_nullable
+                      as double?,
           )
           as $Val,
     );
@@ -835,6 +850,8 @@ abstract class _$$EventMarkerImplCopyWith<$Res>
     List<Vibe> vibes,
     String? price,
     AttendeesCount attendeesCount,
+    double? lat,
+    double? lng,
   });
 
   @override
@@ -866,6 +883,8 @@ class __$$EventMarkerImplCopyWithImpl<$Res>
     Object? vibes = null,
     Object? price = freezed,
     Object? attendeesCount = null,
+    Object? lat = freezed,
+    Object? lng = freezed,
   }) {
     return _then(
       _$EventMarkerImpl(
@@ -905,6 +924,14 @@ class __$$EventMarkerImplCopyWithImpl<$Res>
             ? _value.attendeesCount
             : attendeesCount // ignore: cast_nullable_to_non_nullable
                   as AttendeesCount,
+        lat: freezed == lat
+            ? _value.lat
+            : lat // ignore: cast_nullable_to_non_nullable
+                  as double?,
+        lng: freezed == lng
+            ? _value.lng
+            : lng // ignore: cast_nullable_to_non_nullable
+                  as double?,
       ),
     );
   }
@@ -912,7 +939,7 @@ class __$$EventMarkerImplCopyWithImpl<$Res>
 
 /// @nodoc
 
-class _$EventMarkerImpl implements _EventMarker {
+class _$EventMarkerImpl extends _EventMarker {
   const _$EventMarkerImpl({
     required this.id,
     this.title = '',
@@ -923,7 +950,10 @@ class _$EventMarkerImpl implements _EventMarker {
     final List<Vibe> vibes = const <Vibe>[],
     this.price,
     this.attendeesCount = const AttendeesCount(),
-  }) : _vibes = vibes;
+    this.lat,
+    this.lng,
+  }) : _vibes = vibes,
+       super._();
 
   @override
   final String id;
@@ -953,10 +983,15 @@ class _$EventMarkerImpl implements _EventMarker {
   @override
   @JsonKey()
   final AttendeesCount attendeesCount;
+  // Координаты для маркера на карте (бэк отдаёт `location` в списке).
+  @override
+  final double? lat;
+  @override
+  final double? lng;
 
   @override
   String toString() {
-    return 'EventMarker(id: $id, title: $title, startsAt: $startsAt, endsAt: $endsAt, coverUrl: $coverUrl, place: $place, vibes: $vibes, price: $price, attendeesCount: $attendeesCount)';
+    return 'EventMarker(id: $id, title: $title, startsAt: $startsAt, endsAt: $endsAt, coverUrl: $coverUrl, place: $place, vibes: $vibes, price: $price, attendeesCount: $attendeesCount, lat: $lat, lng: $lng)';
   }
 
   @override
@@ -975,7 +1010,9 @@ class _$EventMarkerImpl implements _EventMarker {
             const DeepCollectionEquality().equals(other._vibes, _vibes) &&
             (identical(other.price, price) || other.price == price) &&
             (identical(other.attendeesCount, attendeesCount) ||
-                other.attendeesCount == attendeesCount));
+                other.attendeesCount == attendeesCount) &&
+            (identical(other.lat, lat) || other.lat == lat) &&
+            (identical(other.lng, lng) || other.lng == lng));
   }
 
   @override
@@ -990,6 +1027,8 @@ class _$EventMarkerImpl implements _EventMarker {
     const DeepCollectionEquality().hash(_vibes),
     price,
     attendeesCount,
+    lat,
+    lng,
   );
 
   /// Create a copy of EventMarker
@@ -1001,7 +1040,7 @@ class _$EventMarkerImpl implements _EventMarker {
       __$$EventMarkerImplCopyWithImpl<_$EventMarkerImpl>(this, _$identity);
 }
 
-abstract class _EventMarker implements EventMarker {
+abstract class _EventMarker extends EventMarker {
   const factory _EventMarker({
     required final String id,
     final String title,
@@ -1012,7 +1051,10 @@ abstract class _EventMarker implements EventMarker {
     final List<Vibe> vibes,
     final String? price,
     final AttendeesCount attendeesCount,
+    final double? lat,
+    final double? lng,
   }) = _$EventMarkerImpl;
+  const _EventMarker._() : super._();
 
   @override
   String get id;
@@ -1031,7 +1073,11 @@ abstract class _EventMarker implements EventMarker {
   @override
   String? get price;
   @override
-  AttendeesCount get attendeesCount;
+  AttendeesCount get attendeesCount; // Координаты для маркера на карте (бэк отдаёт `location` в списке).
+  @override
+  double? get lat;
+  @override
+  double? get lng;
 
   /// Create a copy of EventMarker
   /// with the given fields replaced by the non-null parameter values.

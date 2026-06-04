@@ -3,6 +3,10 @@
 
 # Claude Code
 CLAUDE.md
+.claude/
+
+# Dev docs
+docs/
 
 # Miscellaneous
 *.class

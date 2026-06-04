@@ -1,6 +1,7 @@
 // lib/main.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:posthog_flutter/posthog_flutter.dart';
 import 'package:toastification/toastification.dart';
 
@@ -10,6 +11,11 @@ import 'core/theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Карта MapLibre на Android обязана рендериться через Hybrid Composition (TLHC).
+  // Дефолт плагина — Virtual-Display (AndroidView), который под Impeller
+  // (рендерер Flutter по умолчанию) даёт пустой серый PlatformView — отсюда
+  // «карты нет совсем». Флаг переключает на texture-режим, и подложка появляется.
+  MapLibreMap.useHybridComposition = true;
   await _maybeInitPosthog();
   runApp(const ProviderScope(child: GoApp()));
 }
